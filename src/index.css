@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    /* Soft, eye-friendly background */
+    --background: 210 50% 98%;
+    --foreground: 220 50% 15%;
+
+    /* Card with subtle warmth */
+    --card: 210 40% 96%;
+    --card-foreground: 220 45% 20%;
+
+    --popover: 210 40% 97%;
+    --popover-foreground: 220 45% 20%;
+
+    /* Gentle blue primary for easy reading */
+    --primary: 210 75% 55%;
+    --primary-foreground: 210 30% 98%;
+
+    /* Soft secondary colors */
+    --secondary: 195 35% 90%;
+    --secondary-foreground: 220 45% 25%;
+
+    /* Muted tones for less important content */
+    --muted: 200 25% 92%;
+    --muted-foreground: 215 25% 50%;
+
+    /* Warm accent for highlights */
+    --accent: 35 80% 65%;
+    --accent-foreground: 220 45% 15%;
+
+    /* Gentle destructive colors */
+    --destructive: 0 65% 55%;
+    --destructive-foreground: 210 30% 98%;
+
+    /* Soft borders */
+    --border: 210 25% 85%;
+    --input: 210 25% 88%;
+    --ring: 210 75% 55%;
+
+    --radius: 0.75rem;
+
+    /* Enhanced design tokens for visual appeal */
+    --gradient-primary: linear-gradient(135deg, hsl(210 75% 55%), hsl(35 80% 65%));
+    --gradient-card: linear-gradient(145deg, hsl(210 40% 96%), hsl(200 30% 94%));
+    --gradient-accent: linear-gradient(120deg, hsl(35 80% 65%), hsl(25 75% 60%));
+    --shadow-soft: 0 4px 20px -8px hsl(220 50% 15% / 0.15);
+    --shadow-elegant: 0 8px 32px -12px hsl(210 75% 55% / 0.25);
+    --shadow-warm: 0 6px 24px -10px hsl(35 80% 65% / 0.2);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* Success and warning colors for lottery system */
+    --success: 120 60% 50%;
+    --success-foreground: 210 30% 98%;
+    --warning: 45 85% 60%;
+    --warning-foreground: 220 45% 15%;
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    transition: var(--transition-smooth);
+  }
+}
+
+@layer components {
+  .animate-fade-in {
+    animation: fadeIn 0.2s ease-out;
+  }
+  
+  .hover-scale {
+    @apply transition-transform duration-200 hover:scale-[1.02];
+  }
+  
+  .table-row-hover {
+    @apply transition-colors duration-150 hover:bg-muted/50;
+  }
+  
+  /* Enhanced card styles for visual appeal */
+  .card-gradient {
+    @apply bg-gradient-card shadow-soft;
+  }
+  
+  .card-accent {
+    @apply bg-gradient-accent text-accent-foreground shadow-warm;
+  }
+  
+  .btn-primary-gradient {
+    @apply bg-gradient-primary hover:shadow-elegant;
+  }
+  
+  /* Eye-friendly reading styles */
+  .text-large {
+    @apply text-lg leading-relaxed;
+  }
+  
+  .text-comfortable {
+    @apply text-base leading-7;
+  }
+  
+  /* Success and warning states for lottery */
+  .status-success {
+    @apply bg-success/10 text-success border-success/20;
+  }
+  
+  .status-warning {
+    @apply bg-warning/10 text-warning-foreground border-warning/20;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
