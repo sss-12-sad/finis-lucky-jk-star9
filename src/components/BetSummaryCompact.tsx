@@ -72,9 +72,9 @@ const BetSummaryCompact = ({ bets }: BetSummaryCompactProps) => {
         <Table>
           <TableHeader>
             <TableRow className={`${getHeaderBgColor(key)} hover:${getHeaderBgColor(key)}`}>
-              <TableHead className="font-bold text-foreground">{label}</TableHead>
+              <TableHead className="font-bold text-foreground border-r border-border">{label}</TableHead>
               <TableHead className="text-right font-bold text-foreground">
-                รวม {typeTotal.toLocaleString()} บาท
+                รวม {typeTotal.toLocaleString()}
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -82,11 +82,11 @@ const BetSummaryCompact = ({ bets }: BetSummaryCompactProps) => {
             {summary.length > 0 ? (
               summary.map(({ number, amount }) => (
                 <TableRow key={number} className={getBgColor(key)}>
-                  <TableCell className={`font-mono font-bold ${color}`}>
+                  <TableCell className={`font-mono font-bold ${color} border-r border-border`}>
                     {number}
                   </TableCell>
                   <TableCell className="text-right font-medium">
-                    {amount.toLocaleString()} บาท
+                    {amount.toLocaleString()}
                   </TableCell>
                 </TableRow>
               ))
@@ -108,7 +108,7 @@ const BetSummaryCompact = ({ bets }: BetSummaryCompactProps) => {
       <CardHeader>
         <CardTitle className="text-center">สรุปเลขที่ซื้อ</CardTitle>
         <p className="text-center text-lg font-semibold text-primary">
-          ยอดรวม: {totalAllBets.toLocaleString()} บาท
+          ยอดรวม: {totalAllBets.toLocaleString()}
         </p>
       </CardHeader>
       <CardContent>
