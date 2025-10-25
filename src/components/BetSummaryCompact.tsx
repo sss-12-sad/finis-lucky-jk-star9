@@ -72,8 +72,8 @@ const BetSummaryCompact = ({ bets }: BetSummaryCompactProps) => {
         <Table>
           <TableHeader>
             <TableRow className={`${getHeaderBgColor(key)} hover:${getHeaderBgColor(key)}`}>
-              <TableHead className="font-bold text-foreground border-r border-border">{label}</TableHead>
-              <TableHead className="text-right font-bold text-foreground">
+              <TableHead className="font-bold text-foreground border-r border-border py-1 px-2">{label}</TableHead>
+              <TableHead className="text-right font-bold text-foreground py-1 px-2">
                 รวม {typeTotal.toLocaleString()}
               </TableHead>
             </TableRow>
@@ -82,17 +82,17 @@ const BetSummaryCompact = ({ bets }: BetSummaryCompactProps) => {
             {summary.length > 0 ? (
               summary.map(({ number, amount }) => (
                 <TableRow key={number} className={getBgColor(key)}>
-                  <TableCell className={`font-mono font-bold ${color} border-r border-border`}>
+                  <TableCell className={`font-mono font-bold ${color} border-r border-border py-1 px-2`}>
                     {number}
                   </TableCell>
-                  <TableCell className="text-right font-medium">
+                  <TableCell className="text-right font-medium py-1 px-2">
                     {amount.toLocaleString()}
                   </TableCell>
                 </TableRow>
               ))
             ) : (
               <TableRow className={getBgColor(key)}>
-                <TableCell colSpan={2} className="text-center text-muted-foreground">
+                <TableCell colSpan={2} className="text-center text-muted-foreground py-1 px-2">
                   ยังไม่มีการแทง
                 </TableCell>
               </TableRow>
