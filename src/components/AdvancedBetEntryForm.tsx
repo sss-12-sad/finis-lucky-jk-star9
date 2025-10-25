@@ -490,6 +490,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
                 <SelectItem value="3ตัวเต็ง">3ตัว (เต็ง/โต๊ด)</SelectItem>
                 <SelectItem value="3ตัวโต๊ด">3ตัวโต๊ด</SelectItem>
                 <SelectItem value="2ตัวบน">2ตัว (บน/ล่าง)</SelectItem>
+                <SelectItem value="2ตัวล่าง">2ตัวล่าง</SelectItem>
               </SelectContent>
             </Select>
           </div>
