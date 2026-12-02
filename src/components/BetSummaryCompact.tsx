@@ -1,5 +1,5 @@
 import { LotteryBet } from '@/types/lottery';
-import { sortBetsByNumber, groupBetsByType } from '@/utils/lotteryUtils';
+import { sortBetsByNumber, groupBetsByType, generateTodCombinations } from '@/utils/lotteryUtils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -83,7 +83,12 @@ const BetSummaryCompact = ({ bets }: BetSummaryCompactProps) => {
               summary.map(({ number, amount }) => (
                 <TableRow key={number} className={getBgColor(key)}>
                   <TableCell className={`font-mono font-bold ${color} border-r border-border py-1 px-2`}>
-                    {number}
+                    <div>{number}</div>
+                    {key === '3ตัวโต๊ด' && (
+                      <div className="font-sans text-xs font-normal text-muted-foreground whitespace-normal">
+                        โต๊ด: {generateTodCombinations(number).join(', ')}
+                      </div>
+                    )}
                   </TableCell>
                   <TableCell className="text-right font-medium py-1 px-2">
                     {amount.toLocaleString()}

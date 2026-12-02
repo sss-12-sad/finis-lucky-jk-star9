@@ -62,7 +62,7 @@ export function useLotteryStorage() {
 
   // Use ref to prevent unnecessary re-renders during localStorage operations
   const isInitialLoadRef = useRef(true);
-  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Debounced localStorage save function
   const debouncedSave = useCallback((key: string, data: any) => {
