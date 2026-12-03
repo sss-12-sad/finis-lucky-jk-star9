@@ -211,9 +211,14 @@ export function checkBetLimit(
   const limit = specificLimit ?? globalLimit ?? Infinity;
   const isGlobalLimit = !specificLimit && !!globalLimit;
   
-  // คำนวณยอดปัจจุบัน
+  // โต๊ดสามตัวที่มีเลขชุดเดียวกันนับรวมเป็นยอดเดียว แม้ลำดับจะต่างกัน
+  const getNumberGroup = (numbers: string) =>
+    newBet.betType === '3ตัวโต๊ด' ? numbers.split('').sort().join('') : numbers;
+  const numberGroup = getNumberGroup(newBet.numbers);
+
+  // คำนวณยอดปัจจุบัน โดยแยกกลุ่มตามชุดตัวเลขสำหรับ 3ตัวโต๊ด
   const currentTotal = currentBets
-    .filter(bet => bet.betType === newBet.betType && bet.numbers === newBet.numbers)
+    .filter(bet => bet.betType === newBet.betType && getNumberGroup(bet.numbers) === numberGroup)
     .reduce((sum, bet) => sum + bet.amount, 0);
   
   const newTotal = currentTotal + newBet.amount;

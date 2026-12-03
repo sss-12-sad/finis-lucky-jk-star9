@@ -165,11 +165,8 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
       
       const limitCheck = checkBetLimit(currentBets, testBet, limits, globalLimits);
       const key = `${betTypeToCheck}-${numericNumbers}`;
-      const currentTotal = currentBets
-        .filter(bet => bet.betType === betTypeToCheck && bet.numbers === numericNumbers)
-        .reduce((sum, bet) => sum + bet.amount, 0);
-      
-      const newTotal = currentTotal + amount;
+      const newTotal = limitCheck.currentTotal;
+      const currentTotal = newTotal - amount;
       const percentage = (newTotal / limitCheck.limit) * 100;
       
       console.log(`🔍 ตรวจสอบขีดจำกัด: ${betTypeToCheck} เลข ${numericNumbers}`);
