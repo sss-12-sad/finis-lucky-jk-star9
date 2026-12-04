@@ -197,28 +197,39 @@ export function isReservedNumber(
     payoutRate: rate
   };
 }
+
+// ใช้ชุดเลขเดียวกันสำหรับเลขโต๊ดสามตัว โดยไม่สนลำดับที่พิมพ์
+export function getBetNumberGroup(betType: string, numbers: string): string {
+  return betType === '3ตัวโต๊ด' && numbers.length === 3
+    ? numbers.split('').sort().join('')
+    : numbers;
+}
+
 export function checkBetLimit(
   currentBets: LotteryBet[],
   newBet: { numbers: string; betType: string; amount: number },
   limits: { [key: string]: number },
   globalLimits?: { [key: string]: number }
 ): { exceeded: boolean; currentTotal: number; limit: number; isGlobalLimit: boolean } {
-  const key = `${newBet.betType}-${newBet.numbers}`;
-  const specificLimit = limits[key];
+  const numberGroup = getBetNumberGroup(newBet.betType, newBet.numbers);
+  const specificLimits = Object.entries(limits)
+    .filter(([limitKey]) => {
+      const prefix = `${newBet.betType}-`;
+      return limitKey.startsWith(prefix)
+        && getBetNumberGroup(newBet.betType, limitKey.slice(prefix.length)) === numberGroup;
+    })
+    .map(([, amount]) => amount);
+  // หากตั้งวงเงินหลายลำดับของชุดโต๊ดเดียวกัน ให้ใช้วงเงินที่ต่ำสุดเพื่อป้องกันการเลี่ยงเพดาน
+  const specificLimit = specificLimits.length > 0 ? Math.min(...specificLimits) : undefined;
   const globalLimit = globalLimits?.[newBet.betType];
   
   // ใช้ขีดจำกัดเฉพาะก่อน หากไม่มีค่อยใช้ global
   const limit = specificLimit ?? globalLimit ?? Infinity;
-  const isGlobalLimit = !specificLimit && !!globalLimit;
+  const isGlobalLimit = specificLimit === undefined && globalLimit !== undefined;
   
-  // โต๊ดสามตัวที่มีเลขชุดเดียวกันนับรวมเป็นยอดเดียว แม้ลำดับจะต่างกัน
-  const getNumberGroup = (numbers: string) =>
-    newBet.betType === '3ตัวโต๊ด' ? numbers.split('').sort().join('') : numbers;
-  const numberGroup = getNumberGroup(newBet.numbers);
-
   // คำนวณยอดปัจจุบัน โดยแยกกลุ่มตามชุดตัวเลขสำหรับ 3ตัวโต๊ด
   const currentTotal = currentBets
-    .filter(bet => bet.betType === newBet.betType && getNumberGroup(bet.numbers) === numberGroup)
+    .filter(bet => bet.betType === newBet.betType && getBetNumberGroup(bet.betType, bet.numbers) === numberGroup)
     .reduce((sum, bet) => sum + bet.amount, 0);
   
   const newTotal = currentTotal + newBet.amount;

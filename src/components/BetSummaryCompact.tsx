@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { LotteryBet } from '@/types/lottery';
-import { generateTodCombinations, groupBetsByType, sortBetsByNumber } from '@/utils/lotteryUtils';
+import { generateTodCombinations, getBetNumberGroup, groupBetsByType, sortBetsByNumber } from '@/utils/lotteryUtils';
 
 interface BetSummaryCompactProps { bets: LotteryBet[]; }
 const betTypes = [
@@ -20,7 +20,7 @@ const BetSummaryCompact = ({ bets }: BetSummaryCompactProps) => {
   const summarize = (typeBets: LotteryBet[]) => {
     const totals = new Map<string, number>();
     typeBets.forEach(bet => {
-      const key = bet.betType === '3ตัวโต๊ด' ? bet.numbers.split('').sort().join('') : bet.numbers;
+      const key = getBetNumberGroup(bet.betType, bet.numbers);
       totals.set(key, (totals.get(key) || 0) + bet.amount);
     });
     return Array.from(totals.entries()).sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }));

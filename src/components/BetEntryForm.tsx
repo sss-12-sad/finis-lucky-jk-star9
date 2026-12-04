@@ -8,7 +8,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { LotteryBet, ReservedNumbers } from '@/types/lottery';
-import { checkBetLimit, isReservedNumber } from '@/utils/lotteryUtils';
+import { checkBetLimit, getBetNumberGroup, isReservedNumber } from '@/utils/lotteryUtils';
 
 interface BetEntryFormProps {
   customers: string[];
@@ -43,6 +43,10 @@ export default function BetEntryForm({
   const [warning, setWarning] = useState<string | null>(null);
   const [reservedWarning, setReservedWarning] = useState<string | null>(null);
   const { toast } = useToast();
+
+  const getEffectiveBetType = () => betType === '3ตัวเต็ง' && betSubType === 'โต๊ด'
+    ? '3ตัวโต๊ด'
+    : betType;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,8 +97,7 @@ export default function BetEntryForm({
     }
 
     // สร้างการแทงตามประเภทที่เลือก
-    const finalBetType = betType === '3ตัวเต็ง' && betSubType === 'โต๊ด' ? '3ตัวโต๊ด' : 
-                         betType === '3ตัวเต็ง' && betSubType === 'เต็ง100%' ? '3ตัวเต็ง' : betType;
+    const finalBetType = getEffectiveBetType();
     
     const limitCheck = checkBetLimit(currentBets, {
       numbers: numericNumbers,
@@ -142,20 +145,22 @@ export default function BetEntryForm({
       const numericNumbers = numbers.replace(/\D/g, '');
       const betAmount = parseInt(amount);
       if (!isNaN(betAmount) && betAmount > 0) {
+        const effectiveBetType = getEffectiveBetType();
         const limitCheck = checkBetLimit(currentBets, {
           numbers: numericNumbers,
-          betType,
+          betType: effectiveBetType,
           amount: betAmount
         }, limits, globalLimits);
         if (limitCheck.exceeded) {
           const limitType = limitCheck.isGlobalLimit ? "ขีดจำกัดทั่วไป" : "ขีดจำกัดเฉพาะเลข";
-          setWarning(`จะเกิน${limitType}! ยอดปัจจุบัน: ${limitCheck.currentTotal.toLocaleString()} / ${limitCheck.limit.toLocaleString()} บาท`);
+          const numberGroup = getBetNumberGroup(effectiveBetType, numericNumbers);
+          setWarning(`จะเกิน${limitType}! ${effectiveBetType} เลข ${numberGroup}: ${limitCheck.currentTotal.toLocaleString()} / ${limitCheck.limit.toLocaleString()} บาท`);
         } else {
           setWarning(null);
         }
 
         // ตรวจสอบเลขอั้น - แสดงคำเตือนสำหรับการแทงใหม่
-        const reservedCheck = isReservedNumber(numericNumbers, betType, reservedNumbers);
+        const reservedCheck = isReservedNumber(numericNumbers, effectiveBetType, reservedNumbers);
         if (reservedCheck.isReserved && !isPreReservedNumber) {
           setReservedWarning(`⚠️ เลขอั้น! จ่ายรางวัล ${reservedCheck.payoutRate}% สำหรับการแทงใหม่`);
         } else if (reservedCheck.isReserved && isPreReservedNumber) {
@@ -193,6 +198,7 @@ export default function BetEntryForm({
             <Select value={betType} onValueChange={value => {
               setBetType(value);
               setBetSubType(''); // รีเซ็ตตัวเลือกย่อย
+              setTimeout(checkCurrentLimit, 100);
             }}>
               <SelectTrigger>
                 <SelectValue placeholder="เลือกประเภท" />
@@ -209,7 +215,10 @@ export default function BetEntryForm({
           {betType === '3ตัวเต็ง' && (
             <div>
               <Label htmlFor="betSubType">เลือกประเภท</Label>
-              <Select value={betSubType} onValueChange={setBetSubType}>
+              <Select value={betSubType} onValueChange={value => {
+                setBetSubType(value);
+                setTimeout(checkCurrentLimit, 100);
+              }}>
                 <SelectTrigger>
                   <SelectValue placeholder="เลือกประเภท" />
                 </SelectTrigger>
