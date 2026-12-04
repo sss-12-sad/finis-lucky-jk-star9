@@ -200,6 +200,7 @@ export function isReservedNumber(
 
 // ใช้ชุดเลขเดียวกันสำหรับเลขโต๊ดสามตัว โดยไม่สนลำดับที่พิมพ์
 export function getBetNumberGroup(betType: string, numbers: string): string {
+  // เลขตรง/เลขบน/เลขล่างต้องตรงตามลำดับเดิมเสมอ ห้ามรวมแบบโต๊ด
   return betType === '3ตัวโต๊ด' && numbers.length === 3
     ? numbers.split('').sort().join('')
     : numbers;

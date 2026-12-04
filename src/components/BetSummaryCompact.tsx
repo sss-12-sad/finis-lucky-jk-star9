@@ -68,12 +68,17 @@ const BetSummaryCompact = ({ bets, limits, globalLimits }: BetSummaryCompactProp
             })}
           </div>
         ) : <div className="overflow-hidden rounded-lg border">
-          <Table><TableHeader><TableRow><TableHead>ผู้แทง</TableHead><TableHead>ประเภท</TableHead><TableHead>เลข</TableHead><TableHead className="text-right">ยอด (บาท)</TableHead></TableRow></TableHeader>
-            <TableBody>{[...bets].sort((a, b) => b.timestamp - a.timestamp).map(bet => <TableRow key={bet.id}>
+          <Table><TableHeader><TableRow><TableHead>ผู้แทง</TableHead><TableHead>ประเภท</TableHead><TableHead>เลข</TableHead><TableHead className="text-right">ยอด / โควต้า</TableHead></TableRow></TableHeader>
+            <TableBody>{[...bets].sort((a, b) => b.timestamp - a.timestamp).map(bet => {
+              const status = checkBetLimit(bets, { numbers: bet.numbers, betType: bet.betType, amount: 0 }, limits, globalLimits);
+              const exceeded = status.limit !== Infinity && status.currentTotal > status.limit;
+              const full = status.limit !== Infinity && status.currentTotal >= status.limit;
+              return <TableRow key={bet.id} className={exceeded ? 'bg-red-50' : ''}>
               <TableCell>{bet.customerName || 'ไม่ระบุชื่อ'}</TableCell><TableCell>{bet.betType}</TableCell>
-              <TableCell className="font-mono font-bold">{bet.numbers}{bet.betType === '3ตัวโต๊ด' && <div className="font-sans text-xs font-normal text-muted-foreground">โต๊ด: {generateTodCombinations(bet.numbers).join(', ')}</div>}</TableCell>
-              <TableCell className="text-right font-medium">{bet.amount.toLocaleString()}</TableCell>
-            </TableRow>)}</TableBody>
+              <TableCell className={`font-mono font-bold ${exceeded ? 'text-red-700' : ''}`}>{exceeded && <AlertTriangle className="mr-1 inline-block h-4 w-4" />}{bet.numbers}{bet.betType === '3ตัวโต๊ด' && <div className="font-sans text-xs font-normal text-muted-foreground">โต๊ด: {generateTodCombinations(bet.numbers).join(', ')}</div>}</TableCell>
+              <TableCell className={`text-right font-medium ${full ? 'bg-red-100 font-bold text-red-700' : ''}`}>{bet.amount.toLocaleString()}{status.limit !== Infinity && <div className="text-xs">รวม {status.currentTotal.toLocaleString()} / {status.limit.toLocaleString()}{exceeded && ' ⚠️ เกินโควต้า'}</div>}</TableCell>
+            </TableRow>;
+            })}</TableBody>
           </Table>
         </div>}
       </CardContent>
