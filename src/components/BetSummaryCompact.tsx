@@ -48,10 +48,9 @@ const BetSummaryCompact = ({ bets, limits, globalLimits }: BetSummaryCompactProp
               const rows = summarize(groupedBets[type.key] || []);
               const typeTotal = rows.reduce((sum, [, amount]) => sum + amount, 0);
               const typeLimit = globalLimits[type.key];
-              const typeExceeded = typeLimit !== undefined && typeTotal > typeLimit;
-              return <div key={type.key} className={`overflow-hidden rounded-lg border-2 ${typeExceeded ? 'border-red-500 bg-red-50' : 'border-border'}`}>
+              return <div key={type.key} className="overflow-hidden rounded-lg border-2 border-border">
                 <Table>
-                  <TableHeader><TableRow><TableHead className="font-bold">{type.label}</TableHead><TableHead className={`text-right font-bold ${typeExceeded ? 'text-red-700' : ''}`}>{typeExceeded && <AlertTriangle className="mr-1 inline-block h-4 w-4" />}รวม {typeTotal.toLocaleString()}{typeLimit !== undefined && ` / ${typeLimit.toLocaleString()}`}</TableHead></TableRow></TableHeader>
+                  <TableHeader><TableRow><TableHead className="font-bold">{type.label}</TableHead><TableHead className="text-right font-bold">รวม {typeTotal.toLocaleString()}{typeLimit !== undefined && ` / ${typeLimit.toLocaleString()}`}</TableHead></TableRow></TableHeader>
                   <TableBody>{rows.length ? rows.map(([number, amount]) => <TableRow key={number}>
                     {(() => {
                       const status = checkBetLimit(bets, { numbers: number, betType: type.key, amount: 0 }, limits, globalLimits);
