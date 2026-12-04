@@ -111,7 +111,7 @@ const Index = React.memo(() => {
               
               {/* Right column - Bet Summary Compact */}
               <div className="w-full">
-                <BetSummaryCompact bets={bets} />
+                <BetSummaryCompact bets={bets} limits={formattedLimits} globalLimits={globalLimits as unknown as Record<string, number>} />
               </div>
             </div>
           </TabsContent>
