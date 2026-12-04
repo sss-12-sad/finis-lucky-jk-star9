@@ -50,7 +50,7 @@ const BetSummaryCompact = ({ bets, limits, globalLimits }: BetSummaryCompactProp
               const typeLimit = globalLimits[type.key];
               return <div key={type.key} className="overflow-hidden rounded-lg border-2 border-border">
                 <Table>
-                  <TableHeader><TableRow><TableHead className="font-bold">{type.label}</TableHead><TableHead className="text-right font-bold">รวม {typeTotal.toLocaleString()}{typeLimit !== undefined && ` / ${typeLimit.toLocaleString()}`}</TableHead></TableRow></TableHeader>
+                  <TableHeader><TableRow><TableHead className="whitespace-nowrap font-bold">{type.label}</TableHead><TableHead className="whitespace-nowrap text-right font-bold">รวม {typeTotal.toLocaleString()}{typeLimit !== undefined && ` / ${typeLimit.toLocaleString()}`}</TableHead></TableRow></TableHeader>
                   <TableBody>{rows.length ? rows.map(([number, amount]) => <TableRow key={number}>
                     {(() => {
                       const status = checkBetLimit(bets, { numbers: number, betType: type.key, amount: 0 }, limits, globalLimits);
@@ -58,7 +58,7 @@ const BetSummaryCompact = ({ bets, limits, globalLimits }: BetSummaryCompactProp
                       const full = status.limit !== Infinity && status.currentTotal >= status.limit;
                       return <>
                         <TableCell className={`font-mono font-bold ${exceeded ? 'text-red-700' : ''}`}>{exceeded && <AlertTriangle className="mr-1 inline-block h-4 w-4" />}{number}{type.key === '3ตัวโต๊ด' && <div className="font-sans text-xs font-normal text-muted-foreground">โต๊ด: {generateTodCombinations(number).join(', ')}</div>}</TableCell>
-                        <TableCell className={`text-right font-medium ${full ? 'bg-red-100 font-bold text-red-700' : ''}`}>{amount.toLocaleString()}{status.limit !== Infinity && <div className="text-xs">/ {status.limit.toLocaleString()}</div>}</TableCell>
+                        <TableCell className={`whitespace-nowrap text-right font-medium ${full ? 'bg-red-100 font-bold text-red-700' : ''}`}><span>{amount.toLocaleString()}</span>{status.limit !== Infinity && <span className="ml-1 text-xs">/ {status.limit.toLocaleString()}</span>}{exceeded && <AlertTriangle className="ml-1 inline-block h-4 w-4" />}</TableCell>
                       </>;
                     })()}
                   </TableRow>) : <TableRow><TableCell colSpan={2} className="text-center text-muted-foreground">ยังไม่มีการแทง</TableCell></TableRow>}</TableBody>
@@ -75,7 +75,7 @@ const BetSummaryCompact = ({ bets, limits, globalLimits }: BetSummaryCompactProp
               return <TableRow key={bet.id} className={exceeded ? 'bg-red-50' : ''}>
               <TableCell>{bet.customerName || 'ไม่ระบุชื่อ'}</TableCell><TableCell>{bet.betType}</TableCell>
               <TableCell className={`font-mono font-bold ${exceeded ? 'text-red-700' : ''}`}>{exceeded && <AlertTriangle className="mr-1 inline-block h-4 w-4" />}{bet.numbers}{bet.betType === '3ตัวโต๊ด' && <div className="font-sans text-xs font-normal text-muted-foreground">โต๊ด: {generateTodCombinations(bet.numbers).join(', ')}</div>}</TableCell>
-              <TableCell className={`text-right font-medium ${full ? 'bg-red-100 font-bold text-red-700' : ''}`}>{bet.amount.toLocaleString()}{status.limit !== Infinity && <div className="text-xs">รวม {status.currentTotal.toLocaleString()} / {status.limit.toLocaleString()}{exceeded && ' ⚠️ เกินโควต้า'}</div>}</TableCell>
+              <TableCell className={`whitespace-nowrap text-right font-medium ${full ? 'bg-red-100 font-bold text-red-700' : ''}`}><span>{bet.amount.toLocaleString()}</span>{status.limit !== Infinity && <span className="ml-1 text-xs">(รวม {status.currentTotal.toLocaleString()} / {status.limit.toLocaleString()})</span>}{exceeded && <AlertTriangle className="ml-1 inline-block h-4 w-4" />}</TableCell>
             </TableRow>;
             })}</TableBody>
           </Table>
