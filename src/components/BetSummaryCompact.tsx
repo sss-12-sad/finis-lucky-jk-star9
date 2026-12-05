@@ -10,6 +10,8 @@ interface BetSummaryCompactProps {
   bets: LotteryBet[];
   limits: Record<string, number>;
   globalLimits: Record<string, number>;
+  initialView?: 'total' | 'details';
+  showToggle?: boolean;
 }
 const betTypes = [
   { key: '3ตัวเต็ง', label: '3ตัวตรง' },
@@ -18,8 +20,8 @@ const betTypes = [
   { key: '2ตัวล่าง', label: '2ตัวล่าง' }
 ];
 
-const BetSummaryCompact = ({ bets, limits, globalLimits }: BetSummaryCompactProps) => {
-  const [view, setView] = useState<'total' | 'details'>('total');
+const BetSummaryCompact = ({ bets, limits, globalLimits, initialView = 'total', showToggle = true }: BetSummaryCompactProps) => {
+  const [view, setView] = useState<'total' | 'details'>(initialView);
   const groupedBets = groupBetsByType(sortBetsByNumber([...bets]));
   const totalAllBets = bets.reduce((sum, bet) => sum + bet.amount, 0);
   const summarize = (typeBets: LotteryBet[]) => {
@@ -35,10 +37,10 @@ const BetSummaryCompact = ({ bets, limits, globalLimits }: BetSummaryCompactProp
     <Card>
       <CardHeader className="space-y-3">
         <CardTitle className="text-center">สรุปเลขที่ซื้อ</CardTitle>
-        <ToggleGroup type="single" value={view} onValueChange={value => value && setView(value as 'total' | 'details')} className="mx-auto grid w-full max-w-sm grid-cols-2 rounded-lg bg-muted p-1" aria-label="เลือกรูปแบบการแสดงยอด">
+        {showToggle && <ToggleGroup type="single" value={view} onValueChange={value => value && setView(value as 'total' | 'details')} className="mx-auto grid w-full max-w-sm grid-cols-2 rounded-lg bg-muted p-1" aria-label="เลือกรูปแบบการแสดงยอด">
           <ToggleGroupItem value="total" className="data-[state=on]:bg-background data-[state=on]:shadow-sm">ยอดรวม</ToggleGroupItem>
           <ToggleGroupItem value="details" className="data-[state=on]:bg-background data-[state=on]:shadow-sm">รายละเอียดรายออเดอร์</ToggleGroupItem>
-        </ToggleGroup>
+        </ToggleGroup>}
         <p className="text-center text-lg font-semibold text-primary">ยอดรวมทั้งหมด: {totalAllBets.toLocaleString()} บาท</p>
       </CardHeader>
       <CardContent>

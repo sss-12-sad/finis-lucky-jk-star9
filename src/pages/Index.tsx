@@ -126,6 +126,8 @@ const Index = React.memo(() => {
             <CustomerSummary 
               summaries={customerSummaries} 
               reservedNumbers={reservedNumbers} 
+              limits={formattedLimits}
+              globalLimits={globalLimits as unknown as Record<string, number>}
               onUpdateBet={updateBet} 
               onDeleteBet={deleteBet} 
             />
