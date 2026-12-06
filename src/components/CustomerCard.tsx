@@ -9,9 +9,10 @@ interface CustomerCardProps {
   reservedNumbers: ReservedNumbers;
   onUpdateBet: (betId: string, updatedBet: Partial<LotteryBet>) => void;
   onDeleteBet: (betId: string) => void;
+  highlightBetId?: string;
 }
 
-export default function CustomerCard({ summary, reservedNumbers, onUpdateBet, onDeleteBet }: CustomerCardProps) {
+export default function CustomerCard({ summary, reservedNumbers, onUpdateBet, onDeleteBet, highlightBetId }: CustomerCardProps) {
   const getBetTypeColor = (betType: string) => {
     switch (betType) {
       case '3ตัวเต็ง': return 'bg-red-100 text-red-800';
@@ -74,6 +75,7 @@ export default function CustomerCard({ summary, reservedNumbers, onUpdateBet, on
                       reservedNumbers={reservedNumbers}
                       onUpdateBet={onUpdateBet}
                       onDeleteBet={onDeleteBet}
+                      highlighted={highlightBetId === bet.id}
                     />
                   );
                 })}

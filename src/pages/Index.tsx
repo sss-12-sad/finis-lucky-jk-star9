@@ -1,5 +1,5 @@
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AdvancedBetEntryForm from '@/components/AdvancedBetEntryForm';
 import ResultEntryForm from '@/components/ResultEntryForm';
@@ -13,6 +13,8 @@ import { Button } from '@/components/ui/button';
 import { Download } from 'lucide-react';
 
 const Index = React.memo(() => {
+  const [activeTab, setActiveTab] = useState('entry');
+  const [summaryFocus, setSummaryFocus] = useState<{ view: 'total' | 'details'; betId?: string; betType?: import('@/types/lottery').LotteryBet['betType']; numbers?: string } | null>(null);
   const {
     bets,
     result,
@@ -72,7 +74,7 @@ const Index = React.memo(() => {
       <div className="max-w-7xl mx-auto">
         <h1 className="font-bold mb-6 text-center my-0 text-xs">แจงกี้สตาววซิสเต้ม0.23</h1>
         
-        <Tabs defaultValue="entry" className="w-full">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="entry">คีย์ & สรุป✍️📊</TabsTrigger>
             <TabsTrigger value="summary">สรุปลูกค้า🧾</TabsTrigger>
@@ -111,7 +113,15 @@ const Index = React.memo(() => {
               
               {/* Right column - Bet Summary Compact */}
               <div className="w-full">
-                <BetSummaryCompact bets={bets} limits={formattedLimits} globalLimits={globalLimits as unknown as Record<string, number>} />
+                <BetSummaryCompact
+                  bets={bets}
+                  limits={formattedLimits}
+                  globalLimits={globalLimits as unknown as Record<string, number>}
+                  onNavigate={target => {
+                    setSummaryFocus(target);
+                    setActiveTab('summary');
+                  }}
+                />
               </div>
             </div>
           </TabsContent>
@@ -130,6 +140,7 @@ const Index = React.memo(() => {
               globalLimits={globalLimits as unknown as Record<string, number>}
               onUpdateBet={updateBet} 
               onDeleteBet={deleteBet} 
+              focusTarget={summaryFocus}
             />
           </TabsContent>
 

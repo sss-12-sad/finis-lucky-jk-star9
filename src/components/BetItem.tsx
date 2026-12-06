@@ -11,9 +11,10 @@ interface BetItemProps {
   reservedNumbers: ReservedNumbers;
   onUpdateBet: (betId: string, updatedBet: Partial<LotteryBet>) => void;
   onDeleteBet: (betId: string) => void;
+  highlighted?: boolean;
 }
 
-export default function BetItem({ bet, winning, reservedNumbers, onUpdateBet, onDeleteBet }: BetItemProps) {
+export default function BetItem({ bet, winning, reservedNumbers, onUpdateBet, onDeleteBet, highlighted = false }: BetItemProps) {
   const renderBetNumbers = (bet: LotteryBet) => {
     if (bet.betType === '3ตัวโต๊ด') {
       const combinations = generateTodCombinations(bet.numbers);
@@ -33,7 +34,8 @@ export default function BetItem({ bet, winning, reservedNumbers, onUpdateBet, on
   const reservedInfo = isReservedNumber(bet.numbers, bet.betType, reservedNumbers);
 
   return (
-    <div key={bet.id} className={`flex items-center justify-between p-3 rounded-lg border ${
+    <div id={`bet-detail-${bet.id}`} key={bet.id} className={`flex items-center justify-between p-3 rounded-lg border transition-colors ${
+      highlighted ? 'bg-yellow-100 border-yellow-400 ring-2 ring-yellow-300' :
       winning ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-200'
     }`}>
       <div className="flex items-center gap-3">

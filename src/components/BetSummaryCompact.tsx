@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -17,6 +17,8 @@ interface BetSummaryCompactProps {
   showToggle?: boolean;
   onUpdateBet?: (betId: string, updatedBet: Partial<LotteryBet>) => void;
   onDeleteBet?: (betId: string) => void;
+  onNavigate?: (target: { view: 'total' | 'details'; betId?: string; betType?: LotteryBet['betType']; numbers?: string }) => void;
+  focusTarget?: { view: 'total' | 'details'; betType?: LotteryBet['betType']; numbers?: string };
 }
 const betTypes = [
   { key: '3ตัวเต็ง', label: '3ตัวตรง' },
@@ -25,9 +27,9 @@ const betTypes = [
   { key: '2ตัวล่าง', label: '2ตัวล่าง' }
 ];
 
-const BetSummaryCompact = ({ bets, limits, globalLimits, initialView = 'total', showToggle = true, onUpdateBet, onDeleteBet }: BetSummaryCompactProps) => {
+const BetSummaryCompact = ({ bets, limits, globalLimits, initialView = 'total', showToggle = true, onUpdateBet, onDeleteBet, onNavigate, focusTarget }: BetSummaryCompactProps) => {
   const [view, setView] = useState<'total' | 'details'>(initialView);
-  const [selectedGroup, setSelectedGroup] = useState<Pick<LotteryBet, 'betType' | 'numbers'> | null>(null);
+  const [selectedGroup, setSelectedGroup] = useState<Pick<LotteryBet, 'betType' | 'numbers'> | null>(focusTarget?.numbers && focusTarget.betType ? { betType: focusTarget.betType, numbers: focusTarget.numbers } : null);
   const groupedBets = groupBetsByType(sortBetsByNumber([...bets]));
   const totalAllBets = bets.reduce((sum, bet) => sum + bet.amount, 0);
   const selectedBets = selectedGroup
@@ -36,6 +38,15 @@ const BetSummaryCompact = ({ bets, limits, globalLimits, initialView = 'total', 
         .sort((a, b) => b.timestamp - a.timestamp)
     : [];
   const selectedTotal = selectedBets.reduce((sum, bet) => sum + bet.amount, 0);
+  useEffect(() => {
+    if (focusTarget?.view === 'total' && focusTarget.betType && focusTarget.numbers) {
+      setSelectedGroup({ betType: focusTarget.betType, numbers: focusTarget.numbers });
+    }
+  }, [focusTarget]);
+  const openGroup = (betType: LotteryBet['betType'], numbers: string) => {
+    setSelectedGroup({ betType, numbers });
+    onNavigate?.({ view: 'total', betType, numbers });
+  };
   const summarize = (typeBets: LotteryBet[]) => {
     const totals = new Map<string, number>();
     typeBets.forEach(bet => {
@@ -73,11 +84,11 @@ const BetSummaryCompact = ({ bets, limits, globalLimits, initialView = 'total', 
                               const canOpenGroup = Boolean(onUpdateBet && onDeleteBet);
                               return <TableRow
                                 className={canOpenGroup ? 'cursor-pointer hover:bg-muted/50' : undefined}
-                                onClick={canOpenGroup ? () => setSelectedGroup({ betType: type.key as LotteryBet['betType'], numbers: number }) : undefined}
-                                onKeyDown={canOpenGroup ? event => {
+                                onClick={canOpenGroup || onNavigate ? () => openGroup(type.key as LotteryBet['betType'], number) : undefined}
+                                onKeyDown={canOpenGroup || onNavigate ? event => {
                                   if (event.key === 'Enter' || event.key === ' ') {
                                     event.preventDefault();
-                                    setSelectedGroup({ betType: type.key as LotteryBet['betType'], numbers: number });
+                                    openGroup(type.key as LotteryBet['betType'], number);
                                   }
                                 } : undefined}
                                 role={canOpenGroup ? 'button' : undefined}
@@ -86,13 +97,13 @@ const BetSummaryCompact = ({ bets, limits, globalLimits, initialView = 'total', 
                               >
                         <TableCell
                           className={`font-mono font-bold ${exceeded ? 'text-red-700' : ''}`}
-                          onClick={canOpenGroup ? () => setSelectedGroup({ betType: type.key as LotteryBet['betType'], numbers: number }) : undefined}
+                          onClick={canOpenGroup || onNavigate ? () => openGroup(type.key as LotteryBet['betType'], number) : undefined}
                         >
                           {numberContent}
                         </TableCell>
                         <TableCell
                           className={`whitespace-nowrap text-right font-medium ${full ? 'bg-red-100 font-bold text-red-700' : ''}`}
-                          onClick={canOpenGroup ? () => setSelectedGroup({ betType: type.key as LotteryBet['betType'], numbers: number }) : undefined}
+                          onClick={canOpenGroup || onNavigate ? () => openGroup(type.key as LotteryBet['betType'], number) : undefined}
                         ><span>{amount.toLocaleString()}</span>{status.limit !== Infinity && <span className="ml-1 text-xs">/ {status.limit.toLocaleString()}</span>}{exceeded && <AlertTriangle className="ml-1 inline-block h-4 w-4" />}</TableCell>
                               </TableRow>;
                   }) : <TableRow><TableCell colSpan={2} className="text-center text-muted-foreground">ยังไม่มีการแทง</TableCell></TableRow>}</TableBody>
@@ -106,7 +117,7 @@ const BetSummaryCompact = ({ bets, limits, globalLimits, initialView = 'total', 
               const status = checkBetLimit(bets, { numbers: bet.numbers, betType: bet.betType, amount: 0 }, limits, globalLimits);
               const exceeded = status.limit !== Infinity && status.currentTotal > status.limit;
               const full = status.limit !== Infinity && status.currentTotal >= status.limit;
-              return <TableRow key={bet.id} className={exceeded ? 'bg-red-50' : ''}>
+              return <TableRow key={bet.id} className={`cursor-pointer ${exceeded ? 'bg-red-50' : ''}`} onClick={() => onNavigate?.({ view: 'details', betId: bet.id })}>
               <TableCell>{bet.customerName || 'ไม่ระบุชื่อ'}</TableCell><TableCell>{bet.betType}</TableCell>
               <TableCell className={`font-mono font-bold ${exceeded ? 'text-red-700' : ''}`}>{exceeded && <AlertTriangle className="mr-1 inline-block h-4 w-4" />}{bet.numbers}{bet.betType === '3ตัวโต๊ด' && <div className="font-sans text-xs font-normal text-muted-foreground">โต๊ด: {generateTodCombinations(bet.numbers).join(', ')}</div>}</TableCell>
               <TableCell className={`whitespace-nowrap text-right font-medium ${full ? 'bg-red-100 font-bold text-red-700' : ''}`}><span>{bet.amount.toLocaleString()}</span>{status.limit !== Infinity && <span className="ml-1 text-xs">(รวม {status.currentTotal.toLocaleString()} / {status.limit.toLocaleString()})</span>}{exceeded && <AlertTriangle className="ml-1 inline-block h-4 w-4" />}</TableCell>
