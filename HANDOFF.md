@@ -7,11 +7,11 @@
 - GitHub: [sss-12-sad/finis-lucky-jk-star9](https://github.com/sss-12-sad/finis-lucky-jk-star9)
 - Remote: `https://github.com/sss-12-sad/finis-lucky-jk-star9.git`
 - Branch หลัก: `main`
-- โฟลเดอร์ checkout ที่ใช้งานอยู่: `/tmp/finis-lucky-tod-fix`
+- โฟลเดอร์ checkout ใน workspace งานนี้: `/Users/luv/Desktop/SUMARY for ปูนา`
 - Lovable project: `finis-lucky7-19-98597` (เชื่อมกับ repo นี้)
-- Commit ล่าสุดที่บันทึกมุมมองสรุป 2 แบบ: `c60dd3f` — `Add total and customer views to summary page`
+- Commit ล่าสุดบน `main`: `6cdfce1` — `Document repository and current project handoff` (ฟีเจอร์สรุป 2 แบบอยู่ใน `c60dd3f`)
 
-เมื่อต้องทำงานต่อ ให้เปิดโฟลเดอร์ checkout ข้างต้นและตรวจ `git status` ก่อนแก้ไฟล์ หากโฟลเดอร์ไม่มีแล้ว ให้ clone จาก GitHub URL ด้านบนและ checkout `main`
+เมื่อต้องทำงานต่อ ให้ใช้โฟลเดอร์ workspace ข้างต้นและตรวจ `git status` ก่อนแก้ไฟล์ หาก checkout หาย ให้ clone จาก GitHub URL ด้านบนลงใน workspace นี้และ checkout `main` ห้ามใช้ `/tmp` เป็นที่ทำงานถาวร
 
 ## เป้าหมายของโปรเจกต์
 

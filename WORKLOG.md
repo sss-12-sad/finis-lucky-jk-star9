@@ -8,7 +8,7 @@
 
 - **สถานะ:** repo เชื่อมกับ GitHub แล้ว; งานล่าสุด push เข้า `main` ที่ commit `c60dd3f`
 - **GitHub:** https://github.com/sss-12-sad/finis-lucky-jk-star9 (remote `origin`)
-- **โฟลเดอร์ checkout:** `/tmp/finis-lucky-tod-fix` (ถ้าไม่มี ให้ clone repo และ checkout `main`)
+- **โฟลเดอร์ checkout ใน workspace:** `/Users/luv/Desktop/SUMARY for ปูนา`
 - **Branch หลัก:** `main`
 - **การเก็บข้อมูล:** `localStorage` ใน browser ของผู้ใช้
 - **งานล่าสุด:** เพิ่มสวิตช์หน้า “สรุปลูกค้า” ระหว่างยอดรวมตามเลข (ค่าเริ่มต้น) กับรายละเอียดรายคน
@@ -16,9 +16,10 @@
 
 ## ประวัติล่าสุด
 
-### 2026-12-06 — จดข้อมูล repo และอัปเดตมุมมองงานล่าสุด
+### 2026-12-06 — จดข้อมูล repo และเก็บ checkout ใน workspace งาน
 
-- เพิ่ม GitHub URL, branch หลัก, โฟลเดอร์ checkout และ commit ล่าสุดไว้ใน `HANDOFF.md`
+- ย้าย checkout ที่ใช้งานต่อจาก `/tmp` มาไว้ใน workspace `/Users/luv/Desktop/SUMARY for ปูนา`
+- ระบุ GitHub URL, branch หลัก และ workspace path ไว้ใน `HANDOFF.md`
 - แก้สถานะใน `WORKLOG.md` ที่ค้างจากก่อนเชื่อม/push GitHub ให้ตรงกับสถานะจริง
 - ยืนยัน repo: `https://github.com/sss-12-sad/finis-lucky-jk-star9`, branch `main`
 
