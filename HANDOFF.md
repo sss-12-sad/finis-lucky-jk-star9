@@ -9,7 +9,7 @@
 - Branch หลัก: `main`
 - โฟลเดอร์ checkout ใน workspace งานนี้: `/Users/luv/Desktop/SUMARY for ปูนา`
 - Lovable project: `finis-lucky7-19-98597` (เชื่อมกับ repo นี้)
-- Commit ล่าสุดบน `main`: `6cdfce1` — `Document repository and current project handoff` (ฟีเจอร์สรุป 2 แบบอยู่ใน `c60dd3f`)
+- Commit ล่าสุดบน `main`: `a2fe8aa` — `Make summary rows fully clickable` (ฟีเจอร์สรุป 2 แบบอยู่ใน `c60dd3f`)
 
 เมื่อต้องทำงานต่อ ให้ใช้โฟลเดอร์ workspace ข้างต้นและตรวจ `git status` ก่อนแก้ไฟล์ หาก checkout หาย ให้ clone จาก GitHub URL ด้านบนลงใน workspace นี้และ checkout `main` ห้ามใช้ `/tmp` เป็นที่ทำงานถาวร
 
@@ -100,6 +100,21 @@
 2. อัปเดต `HANDOFF.md` หากมีการเปลี่ยนแผนหรือหลักการ
 3. อัปเดต `WORKLOG.md` พร้อมไฟล์ที่แก้ ผลกระทบ และงานต่อไป
 4. อัปเดต `ARCHITECTURE.md` หากโครงสร้างระบบหรือ data model เปลี่ยน
+
+## พฤติกรรมล่าสุดของมุมมองยอดรวม
+
+ใน `CustomerSummary` เมื่อเลือกมุมมอง “ยอดรวมตามเลข” ระบบจะแสดงรายการเลขแยกตามประเภทเดิมพัน เช่น 3 ตัวตรง, 3 ตัวโต๊ด, 2 ตัวบน และ 2 ตัวล่าง โดยรวมยอดจากรายการเดิมทั้งหมดเข้าด้วยกัน และยังคงใช้กฎจัดกลุ่มเลขโต๊ดจาก `getBetNumberGroup`.
+
+เมื่อมี callback `onUpdateBet` และ `onDeleteBet`:
+
+- ทั้งแถวของเลขหนึ่งรายการเป็นพื้นที่กดเพื่อเปิด dialog รายการย่อย
+- กดได้ทั้งช่องเลข, ช่องยอดรวม/โควต้า และพื้นที่ว่างภายในแถว
+- แถวมี cursor/hover state เพื่อสื่อว่ากดได้
+- รองรับการโฟกัสด้วย Tab และเปิดด้วย Enter หรือ Space
+- dialog จะแสดงรายการเดิมพันรายคนในกลุ่มเลขนั้น พร้อมปุ่มแก้ไขและลบของแต่ละรายการ
+- การแก้ไข/ลบยังใช้ callback และ flow เดิม ไม่เปลี่ยน storage key หรือรูปแบบข้อมูล
+
+การแก้นี้อยู่ใน commit `a2fe8aa` และ push ไปที่ `origin/main` แล้ว ไฟล์หลักคือ `src/components/BetSummaryCompact.tsx`; รายละเอียดการเปลี่ยนแปลงบันทึกซ้ำไว้ใน `WORKLOG.md`.
 
 ## Definition of Done สำหรับ P0
 
