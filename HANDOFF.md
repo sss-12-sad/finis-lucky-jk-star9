@@ -116,6 +116,20 @@
 
 การแก้นี้อยู่ใน commit `a2fe8aa` และ push ไปที่ `origin/main` แล้ว ไฟล์หลักคือ `src/components/BetSummaryCompact.tsx`; รายละเอียดการเปลี่ยนแปลงบันทึกซ้ำไว้ใน `WORKLOG.md`.
 
+## การเชื่อมจากหน้าคีย์ข้อมูลไปหน้าสรุปลูกค้า
+
+ในหน้าคีย์ข้อมูล กล่อง `BetSummaryCompact` สามารถส่ง navigation target ไปยัง `Index` ได้แล้ว โดย `Index` ควบคุมค่า tab และส่งเป้าหมายต่อให้ `CustomerSummary`:
+
+- จากมุมมองยอดรวม: ส่ง `view: 'total'`, `betType` และ `numbers` แล้วเปิดแท็บสรุปลูกค้าใน “ยอดรวมตามเลข” พร้อมเปิด dialog ของกลุ่มเลขนั้น
+- จากมุมมองรายละเอียดรายออเดอร์: ส่ง `view: 'details'` และ `betId` แล้วเปิดแท็บสรุปลูกค้าใน “รายละเอียดรายคน”
+- รายการที่ตรงกับ `betId` มีพื้นหลังเหลือง, เส้นขอบ/วงแหวนเน้น และเลื่อนมาอยู่กลางหน้าจออัตโนมัติ
+- `BetItem` ใช้ id รูปแบบ `bet-detail-{betId}` เป็นจุดอ้างอิงสำหรับ scroll
+- การกดจากหน้าสรุปลูกค้าเองยังใช้ dialog แก้ไข/ลบและการเลือกกลุ่มเดิม ไม่เปลี่ยน flow เดิม
+
+ไฟล์ที่เกี่ยวข้อง: `src/pages/Index.tsx`, `src/components/BetSummaryCompact.tsx`, `src/components/CustomerSummary.tsx`, `src/components/CustomerCard.tsx`, `src/components/BetItem.tsx`.
+
+commit ที่เพิ่ม flow นี้คือ `9bd8000` — `Link entry summaries to customer summary` และ push ไป `origin/main` แล้ว.
+
 ## Definition of Done สำหรับ P0
 
 งาน P0 ถือว่าเสร็จเมื่อเจ๊ปูเปิดหน้าจดยอด เลือกโหมด “ยอดรวม” คีย์เลขและจำนวนเงินได้โดยไม่ต้องกรอกชื่อคน เห็นยอดรวมสะสมของแต่ละเลขและสถานะวงเงินในกล่อง/แถวเดียวทันที แล้วสลับไปดูรายละเอียดรายคนเดิมได้โดยข้อมูลไม่หาย
