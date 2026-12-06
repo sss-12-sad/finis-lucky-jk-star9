@@ -2,6 +2,17 @@
 
 เอกสารนี้คือบริบทปัจจุบันของโปรเจกต์สำหรับคนหรือ AI ที่เข้ามาพัฒนาต่อ ต้องอ่านไฟล์นี้ก่อนเริ่มงานทุกครั้ง
 
+## ที่เก็บโปรเจกต์
+
+- GitHub: [sss-12-sad/finis-lucky-jk-star9](https://github.com/sss-12-sad/finis-lucky-jk-star9)
+- Remote: `https://github.com/sss-12-sad/finis-lucky-jk-star9.git`
+- Branch หลัก: `main`
+- โฟลเดอร์ checkout ที่ใช้งานอยู่: `/tmp/finis-lucky-tod-fix`
+- Lovable project: `finis-lucky7-19-98597` (เชื่อมกับ repo นี้)
+- Commit ล่าสุดที่บันทึกมุมมองสรุป 2 แบบ: `c60dd3f` — `Add total and customer views to summary page`
+
+เมื่อต้องทำงานต่อ ให้เปิดโฟลเดอร์ checkout ข้างต้นและตรวจ `git status` ก่อนแก้ไฟล์ หากโฟลเดอร์ไม่มีแล้ว ให้ clone จาก GitHub URL ด้านบนและ checkout `main`
+
 ## เป้าหมายของโปรเจกต์
 
 ทำระบบจดยอดหวยที่ใช้งานง่ายพอให้ทุกคนใช้ได้ โดยเฉพาะเจ๊ปู ซึ่งต้องการดูว่า “เลขนี้มียอดรวมเท่าไหร่แล้ว” มากกว่าการจัดการข้อมูลรายคน

@@ -6,13 +6,28 @@
 
 ## สถานะปัจจุบัน
 
-- **สถานะ:** แก้ logic โต๊ดและ build ผ่านแล้ว; commit อยู่ใน branch `codex/fix-tod-count` ในเครื่อง แต่ยัง push เข้า GitHub `main` ไม่ได้เพราะ browser permission บล็อกการเข้าถึง
+- **สถานะ:** repo เชื่อมกับ GitHub แล้ว; งานล่าสุด push เข้า `main` ที่ commit `c60dd3f`
+- **GitHub:** https://github.com/sss-12-sad/finis-lucky-jk-star9 (remote `origin`)
+- **โฟลเดอร์ checkout:** `/tmp/finis-lucky-tod-fix` (ถ้าไม่มี ให้ clone repo และ checkout `main`)
 - **Branch หลัก:** `main`
 - **การเก็บข้อมูล:** `localStorage` ใน browser ของผู้ใช้
-- **งานที่กำลังทำ:** แก้การรวมยอดโต๊ดในคำเตือนระหว่างกรอกและวงเงินเฉพาะเลข
-- **งานถัดไป:** push commit เข้า GitHub `main` แล้วตรวจคำเตือนใน Lovable กับเลขโต๊ดที่สลับตำแหน่ง
+- **งานล่าสุด:** เพิ่มสวิตช์หน้า “สรุปลูกค้า” ระหว่างยอดรวมตามเลข (ค่าเริ่มต้น) กับรายละเอียดรายคน
+- **งานถัดไป:** ตรวจหน้า Preview ใน Lovable ว่าดึง commit `c60dd3f` แล้วและสวิตช์/ยอดแสดงถูกต้อง
 
 ## ประวัติล่าสุด
+
+### 2026-12-06 — จดข้อมูล repo และอัปเดตมุมมองงานล่าสุด
+
+- เพิ่ม GitHub URL, branch หลัก, โฟลเดอร์ checkout และ commit ล่าสุดไว้ใน `HANDOFF.md`
+- แก้สถานะใน `WORKLOG.md` ที่ค้างจากก่อนเชื่อม/push GitHub ให้ตรงกับสถานะจริง
+- ยืนยัน repo: `https://github.com/sss-12-sad/finis-lucky-jk-star9`, branch `main`
+
+### 2026-12-05 — เพิ่มมุมมองรวมและรายคนในหน้าสรุปลูกค้า
+
+- ค่าเริ่มต้นเป็นยอดรวมตามเลขและประเภท ใช้การจัดกลุ่มและแสดงโควต้าเหมือนหน้าคีย์รายการ
+- เพิ่มสวิตช์ไปดูรายละเอียดรายคน พร้อมคงความสามารถแก้ไข/ลบรายการ
+- **ผลตรวจ:** `npm run build` ผ่าน; push เข้า `main` ที่ `c60dd3f`
+- ไฟล์ที่แก้: `src/components/BetSummaryCompact.tsx`, `src/components/CustomerSummary.tsx`, `src/pages/Index.tsx`
 
 ### 2026-12-04 — แก้คำเตือนและวงเงินเฉพาะเลขโต๊ดให้ใช้ชุดเลขเดียวกัน
 
