@@ -3,7 +3,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
 import { LotteryBet } from '@/types/lottery';
 import { AlertTriangle } from 'lucide-react';
 import { checkBetLimit, generateTodCombinations, getBetNumberGroup, groupBetsByType, sortBetsByNumber } from '@/utils/lotteryUtils';
@@ -66,31 +65,37 @@ const BetSummaryCompact = ({ bets, limits, globalLimits, initialView = 'total', 
               return <div key={type.key} className="overflow-hidden rounded-lg border-2 border-border">
                 <Table>
                   <TableHeader><TableRow><TableHead className="whitespace-nowrap font-bold">{type.label}</TableHead><TableHead className="whitespace-nowrap text-right font-bold">รวม {typeTotal.toLocaleString()}{typeLimit !== undefined && ` / ${typeLimit.toLocaleString()}`}</TableHead></TableRow></TableHeader>
-                  <TableBody>{rows.length ? rows.map(([number, amount]) => <TableRow key={number}>
-                    {(() => {
+                  <TableBody>{rows.length ? rows.map(([number, amount]) => {
                       const status = checkBetLimit(bets, { numbers: number, betType: type.key, amount: 0 }, limits, globalLimits);
                       const exceeded = status.limit !== Infinity && status.currentTotal > status.limit;
                       const full = status.limit !== Infinity && status.currentTotal >= status.limit;
                       const numberContent = <>{exceeded && <AlertTriangle className="mr-1 inline-block h-4 w-4" />}{number}{type.key === '3ตัวโต๊ด' && <div className="font-sans text-xs font-normal text-muted-foreground">โต๊ด: {generateTodCombinations(number).join(', ')}</div>}</>;
-                      return <>
-                        <TableCell className={`font-mono font-bold ${exceeded ? 'text-red-700' : ''}`}>
-                          {onUpdateBet && onDeleteBet ? (
-                            <Button
-                              type="button"
-                              variant="link"
-                              size="sm"
-                              className="h-auto whitespace-normal p-0 font-mono font-bold text-inherit"
-                              aria-label={`ดูรายการเลข ${number}`}
-                              onClick={() => setSelectedGroup({ betType: type.key as LotteryBet['betType'], numbers: number })}
-                            >
-                              {numberContent}
-                            </Button>
-                          ) : numberContent}
+                              const canOpenGroup = Boolean(onUpdateBet && onDeleteBet);
+                              return <TableRow
+                                className={canOpenGroup ? 'cursor-pointer hover:bg-muted/50' : undefined}
+                                onClick={canOpenGroup ? () => setSelectedGroup({ betType: type.key as LotteryBet['betType'], numbers: number }) : undefined}
+                                onKeyDown={canOpenGroup ? event => {
+                                  if (event.key === 'Enter' || event.key === ' ') {
+                                    event.preventDefault();
+                                    setSelectedGroup({ betType: type.key as LotteryBet['betType'], numbers: number });
+                                  }
+                                } : undefined}
+                                role={canOpenGroup ? 'button' : undefined}
+                                tabIndex={canOpenGroup ? 0 : undefined}
+                                aria-label={canOpenGroup ? `ดูรายการเลข ${number}` : undefined}
+                              >
+                        <TableCell
+                          className={`font-mono font-bold ${exceeded ? 'text-red-700' : ''}`}
+                          onClick={canOpenGroup ? () => setSelectedGroup({ betType: type.key as LotteryBet['betType'], numbers: number }) : undefined}
+                        >
+                          {numberContent}
                         </TableCell>
-                        <TableCell className={`whitespace-nowrap text-right font-medium ${full ? 'bg-red-100 font-bold text-red-700' : ''}`}><span>{amount.toLocaleString()}</span>{status.limit !== Infinity && <span className="ml-1 text-xs">/ {status.limit.toLocaleString()}</span>}{exceeded && <AlertTriangle className="ml-1 inline-block h-4 w-4" />}</TableCell>
-                      </>;
-                    })()}
-                  </TableRow>) : <TableRow><TableCell colSpan={2} className="text-center text-muted-foreground">ยังไม่มีการแทง</TableCell></TableRow>}</TableBody>
+                        <TableCell
+                          className={`whitespace-nowrap text-right font-medium ${full ? 'bg-red-100 font-bold text-red-700' : ''}`}
+                          onClick={canOpenGroup ? () => setSelectedGroup({ betType: type.key as LotteryBet['betType'], numbers: number }) : undefined}
+                        ><span>{amount.toLocaleString()}</span>{status.limit !== Infinity && <span className="ml-1 text-xs">/ {status.limit.toLocaleString()}</span>}{exceeded && <AlertTriangle className="ml-1 inline-block h-4 w-4" />}</TableCell>
+                              </TableRow>;
+                  }) : <TableRow><TableCell colSpan={2} className="text-center text-muted-foreground">ยังไม่มีการแทง</TableCell></TableRow>}</TableBody>
                 </Table>
               </div>;
             })}
