@@ -46,7 +46,7 @@ export default function CustomerSummary({
         <ToggleGroupItem value="details" className="data-[state=on]:bg-background data-[state=on]:shadow-sm">รายละเอียดรายคน</ToggleGroupItem>
       </ToggleGroup>
 
-      {view === 'total' ? <BetSummaryCompact bets={bets} limits={limits} globalLimits={globalLimits} showToggle={false} /> : <>
+      {view === 'total' ? <BetSummaryCompact bets={bets} limits={limits} globalLimits={globalLimits} showToggle={false} onUpdateBet={onUpdateBet} onDeleteBet={onDeleteBet} /> : <>
       {summaries.length === 0 ? <Card>
           <CardContent className="p-6 text-center text-muted-foreground">
             ยังไม่มีข้อมูลการแทง

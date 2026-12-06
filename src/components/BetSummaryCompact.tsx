@@ -2,9 +2,13 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 import { LotteryBet } from '@/types/lottery';
 import { AlertTriangle } from 'lucide-react';
 import { checkBetLimit, generateTodCombinations, getBetNumberGroup, groupBetsByType, sortBetsByNumber } from '@/utils/lotteryUtils';
+import EditBetDialog from './EditBetDialog';
+import DeleteBetDialog from './DeleteBetDialog';
 
 interface BetSummaryCompactProps {
   bets: LotteryBet[];
@@ -12,6 +16,8 @@ interface BetSummaryCompactProps {
   globalLimits: Record<string, number>;
   initialView?: 'total' | 'details';
   showToggle?: boolean;
+  onUpdateBet?: (betId: string, updatedBet: Partial<LotteryBet>) => void;
+  onDeleteBet?: (betId: string) => void;
 }
 const betTypes = [
   { key: '3ตัวเต็ง', label: '3ตัวตรง' },
@@ -20,10 +26,17 @@ const betTypes = [
   { key: '2ตัวล่าง', label: '2ตัวล่าง' }
 ];
 
-const BetSummaryCompact = ({ bets, limits, globalLimits, initialView = 'total', showToggle = true }: BetSummaryCompactProps) => {
+const BetSummaryCompact = ({ bets, limits, globalLimits, initialView = 'total', showToggle = true, onUpdateBet, onDeleteBet }: BetSummaryCompactProps) => {
   const [view, setView] = useState<'total' | 'details'>(initialView);
+  const [selectedGroup, setSelectedGroup] = useState<Pick<LotteryBet, 'betType' | 'numbers'> | null>(null);
   const groupedBets = groupBetsByType(sortBetsByNumber([...bets]));
   const totalAllBets = bets.reduce((sum, bet) => sum + bet.amount, 0);
+  const selectedBets = selectedGroup
+    ? bets
+        .filter(bet => bet.betType === selectedGroup.betType && getBetNumberGroup(bet.betType, bet.numbers) === getBetNumberGroup(selectedGroup.betType, selectedGroup.numbers))
+        .sort((a, b) => b.timestamp - a.timestamp)
+    : [];
+  const selectedTotal = selectedBets.reduce((sum, bet) => sum + bet.amount, 0);
   const summarize = (typeBets: LotteryBet[]) => {
     const totals = new Map<string, number>();
     typeBets.forEach(bet => {
@@ -58,8 +71,22 @@ const BetSummaryCompact = ({ bets, limits, globalLimits, initialView = 'total', 
                       const status = checkBetLimit(bets, { numbers: number, betType: type.key, amount: 0 }, limits, globalLimits);
                       const exceeded = status.limit !== Infinity && status.currentTotal > status.limit;
                       const full = status.limit !== Infinity && status.currentTotal >= status.limit;
+                      const numberContent = <>{exceeded && <AlertTriangle className="mr-1 inline-block h-4 w-4" />}{number}{type.key === '3ตัวโต๊ด' && <div className="font-sans text-xs font-normal text-muted-foreground">โต๊ด: {generateTodCombinations(number).join(', ')}</div>}</>;
                       return <>
-                        <TableCell className={`font-mono font-bold ${exceeded ? 'text-red-700' : ''}`}>{exceeded && <AlertTriangle className="mr-1 inline-block h-4 w-4" />}{number}{type.key === '3ตัวโต๊ด' && <div className="font-sans text-xs font-normal text-muted-foreground">โต๊ด: {generateTodCombinations(number).join(', ')}</div>}</TableCell>
+                        <TableCell className={`font-mono font-bold ${exceeded ? 'text-red-700' : ''}`}>
+                          {onUpdateBet && onDeleteBet ? (
+                            <Button
+                              type="button"
+                              variant="link"
+                              size="sm"
+                              className="h-auto whitespace-normal p-0 font-mono font-bold text-inherit"
+                              aria-label={`ดูรายการเลข ${number}`}
+                              onClick={() => setSelectedGroup({ betType: type.key as LotteryBet['betType'], numbers: number })}
+                            >
+                              {numberContent}
+                            </Button>
+                          ) : numberContent}
+                        </TableCell>
                         <TableCell className={`whitespace-nowrap text-right font-medium ${full ? 'bg-red-100 font-bold text-red-700' : ''}`}><span>{amount.toLocaleString()}</span>{status.limit !== Infinity && <span className="ml-1 text-xs">/ {status.limit.toLocaleString()}</span>}{exceeded && <AlertTriangle className="ml-1 inline-block h-4 w-4" />}</TableCell>
                       </>;
                     })()}
@@ -83,6 +110,34 @@ const BetSummaryCompact = ({ bets, limits, globalLimits, initialView = 'total', 
           </Table>
         </div>}
       </CardContent>
+      {onUpdateBet && onDeleteBet && (
+        <Dialog open={selectedGroup !== null} onOpenChange={open => !open && setSelectedGroup(null)}>
+          <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
+            <DialogHeader>
+              <DialogTitle>รายการที่รวมเป็น {selectedGroup?.numbers}</DialogTitle>
+              <DialogDescription>
+                {selectedGroup?.betType} · รวม {selectedTotal.toLocaleString()} · {selectedBets.length} รายการ
+              </DialogDescription>
+            </DialogHeader>
+            <div className="divide-y">
+              {selectedBets.map(bet => (
+                <div key={bet.id} className="flex items-center justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{bet.customerName || 'ไม่ระบุชื่อ'}</p>
+                    <p className="text-sm text-muted-foreground">{bet.betType} · {bet.numbers}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="font-medium">{bet.amount.toLocaleString()}</span>
+                    <EditBetDialog bet={bet} onUpdateBet={onUpdateBet} />
+                    <DeleteBetDialog betId={bet.id} onDeleteBet={onDeleteBet} />
+                  </div>
+                </div>
+              ))}
+              {selectedBets.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">ไม่มีรายการเหลือในกลุ่มนี้</p>}
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </Card>
   );
 };
