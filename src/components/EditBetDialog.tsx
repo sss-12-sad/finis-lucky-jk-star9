@@ -15,7 +15,7 @@ export default function EditBetDialog({ bet, onUpdateBet, linkedBets = [] }: Edi
   const [isOpen, setIsOpen] = useState(false);
   const linked = linkedBets.filter(item => item.id !== bet.id && item.entryGroupId && item.entryGroupId === bet.entryGroupId);
   const [applyToLinked, setApplyToLinked] = useState(linked.length > 0);
-  const [editForm, setEditForm] = useState({ numbers: bet.numbers, amount: bet.amount.toString(), linkedNumbers: '', linkedAmount: '' });
+  const [editForm, setEditForm] = useState({ numbers: bet.numbers, amount: bet.amount.toString(), linkedAmount: '' });
 
   const handleSaveEdit = () => {
     const amount = parseInt(editForm.amount);
@@ -27,8 +27,8 @@ export default function EditBetDialog({ bet, onUpdateBet, linkedBets = [] }: Edi
     });
     if (applyToLinked) {
       const linkedAmount = parseInt(editForm.linkedAmount);
-      if (linked.length && editForm.linkedNumbers && Number.isFinite(linkedAmount) && linkedAmount > 0) {
-        linked.forEach(item => onUpdateBet(item.id, { numbers: editForm.linkedNumbers, amount: linkedAmount }));
+      if (linked.length && Number.isFinite(linkedAmount) && linkedAmount > 0) {
+        linked.forEach(item => onUpdateBet(item.id, { numbers: editForm.numbers, amount: linkedAmount }));
       }
     }
     
@@ -39,7 +39,7 @@ export default function EditBetDialog({ bet, onUpdateBet, linkedBets = [] }: Edi
     setIsOpen(open);
     if (open) {
       const firstLinked = linked[0];
-      setEditForm({ numbers: bet.numbers, amount: bet.amount.toString(), linkedNumbers: firstLinked?.numbers || bet.numbers, linkedAmount: firstLinked?.amount.toString() || bet.amount.toString() });
+      setEditForm({ numbers: bet.numbers, amount: bet.amount.toString(), linkedAmount: firstLinked?.amount.toString() || bet.amount.toString() });
       setApplyToLinked(firstLinked !== undefined);
     }
   };
@@ -73,7 +73,7 @@ export default function EditBetDialog({ bet, onUpdateBet, linkedBets = [] }: Edi
               </label>
               <p className="text-xs text-muted-foreground">รายการคู่: {linked.map(item => `${item.betType} เลข ${item.numbers} (${item.amount.toLocaleString()} บาท)`).join(' · ')}</p>
               {applyToLinked && <>
-                <div><label className="text-sm font-medium">เลขของรายการคู่</label><Input value={editForm.linkedNumbers} onChange={e => setEditForm({ ...editForm, linkedNumbers: e.target.value })} maxLength={linked[0].betType.includes('3ตัว') ? 3 : 2} /></div>
+                <p className="rounded-md bg-background px-3 py-2 text-xs text-primary">เลขช่องด้านบนจะถูกใช้กับรายการคู่ให้อัตโนมัติ</p>
                 <div><label className="text-sm font-medium">จำนวนเงินของรายการคู่</label><Input type="number" value={editForm.linkedAmount} onChange={e => setEditForm({ ...editForm, linkedAmount: e.target.value })} /></div>
               </>}
             </div>
