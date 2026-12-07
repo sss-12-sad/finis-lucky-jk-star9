@@ -8,11 +8,14 @@ import { Edit } from 'lucide-react';
 interface EditBetDialogProps {
   bet: LotteryBet;
   onUpdateBet: (betId: string, updatedBet: Partial<LotteryBet>) => void;
+  linkedBets?: LotteryBet[];
 }
 
-export default function EditBetDialog({ bet, onUpdateBet }: EditBetDialogProps) {
+export default function EditBetDialog({ bet, onUpdateBet, linkedBets = [] }: EditBetDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [editForm, setEditForm] = useState({ numbers: bet.numbers, amount: bet.amount.toString() });
+  const linked = linkedBets.filter(item => item.id !== bet.id && item.entryGroupId && item.entryGroupId === bet.entryGroupId);
+  const [applyToLinked, setApplyToLinked] = useState(false);
+  const [editForm, setEditForm] = useState({ numbers: bet.numbers, amount: bet.amount.toString(), linkedNumbers: '', linkedAmount: '' });
 
   const handleSaveEdit = () => {
     const amount = parseInt(editForm.amount);
@@ -22,6 +25,12 @@ export default function EditBetDialog({ bet, onUpdateBet }: EditBetDialogProps) 
       numbers: editForm.numbers,
       amount
     });
+    if (applyToLinked) {
+      const linkedAmount = parseInt(editForm.linkedAmount);
+      if (linked.length && editForm.linkedNumbers && Number.isFinite(linkedAmount) && linkedAmount > 0) {
+        linked.forEach(item => onUpdateBet(item.id, { numbers: editForm.linkedNumbers, amount: linkedAmount }));
+      }
+    }
     
     setIsOpen(false);
   };
@@ -29,7 +38,9 @@ export default function EditBetDialog({ bet, onUpdateBet }: EditBetDialogProps) 
   const handleOpenChange = (open: boolean) => {
     setIsOpen(open);
     if (open) {
-      setEditForm({ numbers: bet.numbers, amount: bet.amount.toString() });
+      const firstLinked = linked[0];
+      setEditForm({ numbers: bet.numbers, amount: bet.amount.toString(), linkedNumbers: firstLinked?.numbers || bet.numbers, linkedAmount: firstLinked?.amount.toString() || bet.amount.toString() });
+      setApplyToLinked(false);
     }
   };
 
@@ -53,6 +64,18 @@ export default function EditBetDialog({ bet, onUpdateBet }: EditBetDialogProps) 
               maxLength={bet.betType.includes('3ตัว') ? 3 : 2}
             />
           </div>
+          {linked.length > 0 && (
+            <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <input type="checkbox" checked={applyToLinked} onChange={e => setApplyToLinked(e.target.checked)} />
+                แก้รายการคู่ ({linked.map(item => item.betType).join(' + ')}) พร้อมกัน
+              </label>
+              {applyToLinked && <>
+                <div><label className="text-sm font-medium">เลขของรายการคู่</label><Input value={editForm.linkedNumbers} onChange={e => setEditForm({ ...editForm, linkedNumbers: e.target.value })} maxLength={linked[0].betType.includes('3ตัว') ? 3 : 2} /></div>
+                <div><label className="text-sm font-medium">จำนวนเงินของรายการคู่</label><Input type="number" value={editForm.linkedAmount} onChange={e => setEditForm({ ...editForm, linkedAmount: e.target.value })} /></div>
+              </>}
+            </div>
+          )}
           <div>
             <label className="text-sm font-medium">จำนวนเงิน</label>
             <Input

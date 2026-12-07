@@ -130,6 +130,14 @@
 
 commit ที่เพิ่ม flow นี้คือ `9bd8000` — `Link entry summaries to customer summary` และ push ไป `origin/main` แล้ว.
 
+## การแก้รายการคู่ที่คีย์พร้อมกัน
+
+Advanced form สร้างหลายรายการจากการส่งครั้งเดียว เช่น 3 ตัวตรง + 3 ตัวโต๊ด หรือ 2 ตัวบน + 2 ตัวล่าง เดิมรายการถูกเก็บแยก record โดยไม่มีความสัมพันธ์ ทำให้แก้ได้เพียงรายการที่กด
+
+ปัจจุบันรายการที่สร้างจาก submit เดียวกันจะได้รับ `entryGroupId` เดียวกันใน `LotteryBet`. `EditBetDialog` จะค้นหารายการอื่นที่มี group เดียวกันและแสดงตัวเลือกแก้รายการคู่พร้อมกัน โดยมีช่องเลขและยอดของรายการคู่แยกต่างหาก เมื่อบันทึกจะเรียก `onUpdateBet` ให้ทั้งสอง record. ข้อมูลเก่าที่ไม่มี `entryGroupId` จะไม่ถูกเดาความสัมพันธ์และยังแก้เดี่ยวเหมือนเดิม
+
+ไฟล์: `src/types/lottery.ts`, `src/components/AdvancedBetEntryForm.tsx`, `src/components/EditBetDialog.tsx`, `src/components/BetItem.tsx`, `src/components/CustomerCard.tsx`, `src/components/BetSummaryCompact.tsx`.
+
 ## Definition of Done สำหรับ P0
 
 งาน P0 ถือว่าเสร็จเมื่อเจ๊ปูเปิดหน้าจดยอด เลือกโหมด “ยอดรวม” คีย์เลขและจำนวนเงินได้โดยไม่ต้องกรอกชื่อคน เห็นยอดรวมสะสมของแต่ละเลขและสถานะวงเงินในกล่อง/แถวเดียวทันที แล้วสลับไปดูรายละเอียดรายคนเดิมได้โดยข้อมูลไม่หาย

@@ -6,6 +6,8 @@ export interface LotteryBet {
   numbers: string;
   amount: number;
   timestamp: number;
+  /** Links bets created together in one form submission, such as straight + tod. */
+  entryGroupId?: string;
   isSpecialRate?: boolean; // สำหรับอัตราพิเศษ
   reservedNumbersTimestamp?: number; // สำหรับระบบเลขอั้นแบ่งรอบ
 }

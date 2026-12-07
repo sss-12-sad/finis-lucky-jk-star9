@@ -144,7 +144,7 @@ const BetSummaryCompact = ({ bets, limits, globalLimits, initialView = 'total', 
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <span className="font-medium">{bet.amount.toLocaleString()}</span>
-                    <EditBetDialog bet={bet} onUpdateBet={onUpdateBet} />
+                    <EditBetDialog bet={bet} onUpdateBet={onUpdateBet} linkedBets={bets} />
                     <DeleteBetDialog betId={bet.id} onDeleteBet={onDeleteBet} />
                   </div>
                 </div>

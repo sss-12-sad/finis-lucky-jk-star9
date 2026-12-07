@@ -12,9 +12,10 @@ interface BetItemProps {
   onUpdateBet: (betId: string, updatedBet: Partial<LotteryBet>) => void;
   onDeleteBet: (betId: string) => void;
   highlighted?: boolean;
+  linkedBets?: LotteryBet[];
 }
 
-export default function BetItem({ bet, winning, reservedNumbers, onUpdateBet, onDeleteBet, highlighted = false }: BetItemProps) {
+export default function BetItem({ bet, winning, reservedNumbers, onUpdateBet, onDeleteBet, highlighted = false, linkedBets = [] }: BetItemProps) {
   const renderBetNumbers = (bet: LotteryBet) => {
     if (bet.betType === '3ตัวโต๊ด') {
       const combinations = generateTodCombinations(bet.numbers);
@@ -76,7 +77,7 @@ export default function BetItem({ bet, winning, reservedNumbers, onUpdateBet, on
       </div>
       
       <div className="flex gap-2">
-        <EditBetDialog bet={bet} onUpdateBet={onUpdateBet} />
+        <EditBetDialog bet={bet} onUpdateBet={onUpdateBet} linkedBets={linkedBets} />
         <DeleteBetDialog betId={bet.id} onDeleteBet={onDeleteBet} />
       </div>
     </div>

@@ -299,7 +299,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
   }, [customerName, betType, numbers, threeDigitTengAmount, includeThreeDigitTod, useSameAmountThreeDigit, threeDigitTodAmount, twoDigitUpAmount, includeTwoDigitDown, twoDigitDownAmount, singleAmount, toast]);
 
   // Add bet with limit information (always allows saving)
-  const addBetWithCheck = useCallback((betType: LotteryBet['betType'], numbers: string, amount: number) => {
+  const addBetWithCheck = useCallback((betType: LotteryBet['betType'], numbers: string, amount: number, entryGroupId?: string) => {
     console.log(`🎯 เตรียมเพิ่มการแทง: ${betType} เลข ${numbers} จำนวน ${amount} บาท`);
     
     const limitCheck = checkBetLimit(currentBets, {
@@ -315,6 +315,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
       betType,
       numbers,
       amount,
+      entryGroupId,
       isSpecialRate,
       isPreReservedNumber
     };
@@ -354,11 +355,12 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
     let infoBets: string[] = [];
 
     try {
+      const entryGroupId = Date.now().toString() + Math.random().toString(36).slice(2, 10);
       const preReservedText = isPreReservedNumber ? " (ก่อนออกเลขอั้น)" : "";
 
       if (betType === '3ตัวเต็ง') {
         const tengAmount = parseInt(threeDigitTengAmount);
-        const result1 = addBetWithCheck('3ตัวเต็ง', numericNumbers, tengAmount);
+        const result1 = addBetWithCheck('3ตัวเต็ง', numericNumbers, tengAmount, entryGroupId);
         if (result1.success) {
           savedBets.push(`3ตัวเต็ง เลข ${numericNumbers} จำนวน ${tengAmount} บาท${preReservedText}`);
           if (result1.exceeded) {
@@ -370,7 +372,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
 
         if (includeThreeDigitTod) {
           const todAmount = useSameAmountThreeDigit ? tengAmount : parseInt(threeDigitTodAmount);
-          const result2 = addBetWithCheck('3ตัวโต๊ด', numericNumbers, todAmount);
+          const result2 = addBetWithCheck('3ตัวโต๊ด', numericNumbers, todAmount, entryGroupId);
           if (result2.success) {
             savedBets.push(`3ตัวโต๊ด เลข ${numericNumbers} จำนวน ${todAmount} บาท${preReservedText}`);
             if (result2.exceeded) {
@@ -382,7 +384,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
         }
       } else if (betType === '2ตัวบน') {
         const upAmount = parseInt(twoDigitUpAmount);
-        const result1 = addBetWithCheck('2ตัวบน', numericNumbers, upAmount);
+        const result1 = addBetWithCheck('2ตัวบน', numericNumbers, upAmount, entryGroupId);
         if (result1.success) {
           savedBets.push(`2ตัวบน เลข ${numericNumbers} จำนวน ${upAmount} บาท${preReservedText}`);
           if (result1.exceeded) {
@@ -394,7 +396,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
 
         if (includeTwoDigitDown) {
           const downAmount = parseInt(twoDigitDownAmount);
-          const result2 = addBetWithCheck('2ตัวล่าง', numericNumbers, downAmount);
+          const result2 = addBetWithCheck('2ตัวล่าง', numericNumbers, downAmount, entryGroupId);
           if (result2.success) {
             savedBets.push(`2ตัวล่าง เลข ${numericNumbers} จำนวน ${downAmount} บาท${preReservedText}`);
             if (result2.exceeded) {
@@ -406,7 +408,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
         }
       } else {
         const amount = parseInt(singleAmount);
-        const result = addBetWithCheck(betType as LotteryBet['betType'], numericNumbers, amount);
+        const result = addBetWithCheck(betType as LotteryBet['betType'], numericNumbers, amount, entryGroupId);
         if (result.success) {
           savedBets.push(`${betType} เลข ${numericNumbers} จำนวน ${amount} บาท${preReservedText}`);
           if (result.exceeded) {

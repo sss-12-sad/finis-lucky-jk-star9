@@ -76,6 +76,7 @@ export default function CustomerCard({ summary, reservedNumbers, onUpdateBet, on
                       onUpdateBet={onUpdateBet}
                       onDeleteBet={onDeleteBet}
                       highlighted={highlightBetId === bet.id}
+                      linkedBets={summary.bets}
                     />
                   );
                 })}
