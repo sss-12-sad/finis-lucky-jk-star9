@@ -15,7 +15,7 @@ export default function EditBetDialog({ bet, onUpdateBet, linkedBets = [] }: Edi
   const [isOpen, setIsOpen] = useState(false);
   const linked = linkedBets.filter(item => item.id !== bet.id && item.entryGroupId && item.entryGroupId === bet.entryGroupId);
   const [applyToLinked, setApplyToLinked] = useState(linked.length > 0);
-  const [editForm, setEditForm] = useState({ numbers: bet.numbers, amount: bet.amount.toString(), linkedAmount: '' });
+  const [editForm, setEditForm] = useState({ numbers: bet.numbers, amount: bet.amount.toString() });
 
   const handleSaveEdit = () => {
     const amount = parseInt(editForm.amount);
@@ -26,9 +26,8 @@ export default function EditBetDialog({ bet, onUpdateBet, linkedBets = [] }: Edi
       amount
     });
     if (applyToLinked) {
-      const linkedAmount = parseInt(editForm.linkedAmount);
-      if (linked.length && Number.isFinite(linkedAmount) && linkedAmount > 0) {
-        linked.forEach(item => onUpdateBet(item.id, { numbers: editForm.numbers, amount: linkedAmount }));
+      if (linked.length) {
+        linked.forEach(item => onUpdateBet(item.id, { numbers: editForm.numbers, amount }));
       }
     }
     
@@ -39,7 +38,7 @@ export default function EditBetDialog({ bet, onUpdateBet, linkedBets = [] }: Edi
     setIsOpen(open);
     if (open) {
       const firstLinked = linked[0];
-      setEditForm({ numbers: bet.numbers, amount: bet.amount.toString(), linkedAmount: firstLinked?.amount.toString() || bet.amount.toString() });
+      setEditForm({ numbers: bet.numbers, amount: bet.amount.toString() });
       setApplyToLinked(firstLinked !== undefined);
     }
   };
@@ -73,13 +72,12 @@ export default function EditBetDialog({ bet, onUpdateBet, linkedBets = [] }: Edi
               </label>
               <p className="text-xs text-muted-foreground">รายการคู่: {linked.map(item => `${item.betType} เลข ${item.numbers} (${item.amount.toLocaleString()} บาท)`).join(' · ')}</p>
               {applyToLinked && <>
-                <p className="rounded-md bg-background px-3 py-2 text-xs text-primary">เลขช่องด้านบนจะถูกใช้กับรายการคู่ให้อัตโนมัติ</p>
-                <div><label className="text-sm font-medium">จำนวนเงินของรายการคู่</label><Input type="number" value={editForm.linkedAmount} onChange={e => setEditForm({ ...editForm, linkedAmount: e.target.value })} /></div>
+                <p className="rounded-md bg-background px-3 py-2 text-xs text-primary">เลขและจำนวนเงินช่องหลักจะถูกใช้กับรายการคู่ให้อัตโนมัติ</p>
               </>}
             </div>
           )}
           <div>
-            <label className="text-sm font-medium">จำนวนเงิน</label>
+            <label className="text-sm font-medium">{applyToLinked && linked.length > 0 ? 'จำนวนเงิน (ใช้ทั้งคู่)' : 'จำนวนเงิน'}</label>
             <Input
               type="number"
               value={editForm.amount}
