@@ -136,6 +136,8 @@ Advanced form สร้างหลายรายการจากการส
 
 ปัจจุบันรายการที่สร้างจาก submit เดียวกันจะได้รับ `entryGroupId` เดียวกันใน `LotteryBet`. `EditBetDialog` จะค้นหารายการอื่นที่มี group เดียวกันและแสดงตัวเลือกแก้รายการคู่พร้อมกัน โดยมีช่องเลขและยอดของรายการคู่แยกต่างหาก เมื่อบันทึกจะเรียก `onUpdateBet` ให้ทั้งสอง record. ข้อมูลเก่าที่ไม่มี `entryGroupId` จะไม่ถูกเดาความสัมพันธ์และยังแก้เดี่ยวเหมือนเดิม
 
+ค่าเริ่มต้นของ dialog คือแก้ทั้งคู่เมื่อพบรายการใน group เดียวกัน เพื่อให้ตรงกับพฤติกรรมการใช้งานจริง ผู้ใช้ที่ต้องการแก้เฉพาะรายการกด checkbox ออกได้ กล่องตัวเลือกจะแสดงสี primary, เงา และไอคอนเชื่อม/แยกเพื่อดึงสายตา และปุ่มบันทึกจะบอกจำนวนรายการที่จะถูกแก้
+
 ไฟล์: `src/types/lottery.ts`, `src/components/AdvancedBetEntryForm.tsx`, `src/components/EditBetDialog.tsx`, `src/components/BetItem.tsx`, `src/components/CustomerCard.tsx`, `src/components/BetSummaryCompact.tsx`.
 
 ## Definition of Done สำหรับ P0
