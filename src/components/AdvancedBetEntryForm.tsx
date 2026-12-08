@@ -57,7 +57,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
   const [includeTwoDigitDown, setIncludeTwoDigitDown] = useState(false);
   const [twoDigitUpAmount, setTwoDigitUpAmount] = useState('');
   const [twoDigitDownAmount, setTwoDigitDownAmount] = useState('');
-  const [useSameAmountTwoDigit, setUseSameAmountTwoDigit] = useState(false);
+  const [useSameAmountTwoDigit, setUseSameAmountTwoDigit] = useState(true);
 
   // สำหรับประเภทแทงเดี่ยว (3ตัวโต๊ด)
   const [singleAmount, setSingleAmount] = useState('');
@@ -93,7 +93,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
         setIncludeThreeDigitTod(options.includeThreeDigitTod || false);
         setUseSameAmountThreeDigit(options.useSameAmountThreeDigit !== undefined ? options.useSameAmountThreeDigit : true);
         setIncludeTwoDigitDown(options.includeTwoDigitDown || false);
-        setUseSameAmountTwoDigit(options.useSameAmountTwoDigit !== undefined ? options.useSameAmountTwoDigit : false);
+        setUseSameAmountTwoDigit(options.useSameAmountTwoDigit !== undefined ? options.useSameAmountTwoDigit : true);
         setIsSpecialRate(options.isSpecialRate || false);
         setIsPreReservedNumber(options.isPreReservedNumber || false);
       }
@@ -609,7 +609,14 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
                 <Checkbox 
                   id="includeTwoDigitDown" 
                   checked={includeTwoDigitDown} 
-                  onCheckedChange={checked => setIncludeTwoDigitDown(checked as boolean)} 
+                  onCheckedChange={checked => {
+                    const included = checked as boolean;
+                    setIncludeTwoDigitDown(included);
+                    if (included) {
+                      setUseSameAmountTwoDigit(true);
+                      setTwoDigitDownAmount('');
+                    }
+                  }} 
                 />
                 <Label htmlFor="includeTwoDigitDown" className="text-sm">
                   แทง 2ตัวล่าง ด้วย
@@ -631,7 +638,6 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
                       ใช้จำนวนเงินเดียวกันกับ 2ตัวบน
                     </Label>
                   </div>
-
                   {!useSameAmountTwoDigit && (
                     <div>
                       <Label htmlFor="twoDigitDownAmount">จำนวนเงิน 2ตัวล่าง (บาท)</Label>
