@@ -62,15 +62,14 @@ export function useLotteryStorage() {
 
   // Use ref to prevent unnecessary re-renders during localStorage operations
   const isInitialLoadRef = useRef(true);
-  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saveTimeoutsRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   // Debounced localStorage save function
-  const debouncedSave = useCallback((key: string, data: any) => {
-    if (saveTimeoutRef.current) {
-      clearTimeout(saveTimeoutRef.current);
-    }
+  const debouncedSave = useCallback((key: string, data: unknown) => {
+    const existingTimeout = saveTimeoutsRef.current[key];
+    if (existingTimeout) clearTimeout(existingTimeout);
     
-    saveTimeoutRef.current = setTimeout(() => {
+    saveTimeoutsRef.current[key] = setTimeout(() => {
       try {
         if (data === null || data === undefined) {
           localStorage.removeItem(key);
@@ -79,77 +78,82 @@ export function useLotteryStorage() {
         }
       } catch (error) {
         console.error('Failed to save to localStorage:', error);
+      } finally {
+        delete saveTimeoutsRef.current[key];
       }
     }, 100);
+  }, []);
+
+  const saveImmediately = useCallback((key: string, data: unknown) => {
+    const existingTimeout = saveTimeoutsRef.current[key];
+    if (existingTimeout) {
+      clearTimeout(existingTimeout);
+      delete saveTimeoutsRef.current[key];
+    }
+    try {
+      if (data === null || data === undefined) localStorage.removeItem(key);
+      else localStorage.setItem(key, JSON.stringify(data));
+    } catch (error) {
+      console.error('Failed to save to localStorage:', error);
+    }
   }, []);
 
   // โหลดข้อมูลจาก localStorage
   useEffect(() => {
     if (!isInitialLoadRef.current) return;
     
+    const readJson = <T,>(key: string): T | undefined => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) as T : undefined;
+      } catch (error) {
+        console.error(`Failed to load ${key} from localStorage:`, error);
+        return undefined;
+      }
+    };
+
+    const savedBets = readJson<LotteryBet[]>(STORAGE_KEYS.BETS);
+    if (Array.isArray(savedBets)) setBets(savedBets);
+    const savedResult = readJson<LotteryResult>(STORAGE_KEYS.RESULT);
+    if (savedResult) setResult(savedResult);
+    const savedRates = readJson<BetRate>(STORAGE_KEYS.RATES);
+    if (savedRates) setRates(savedRates);
+    const savedSpecialRates = readJson<SpecialBetRate>(STORAGE_KEYS.SPECIAL_RATES);
+    if (savedSpecialRates) setSpecialRates(savedSpecialRates);
+    const savedCustomers = readJson<Customer[]>(STORAGE_KEYS.CUSTOMERS);
+    if (Array.isArray(savedCustomers)) setCustomers(savedCustomers);
+    const savedLimits = readJson<BetLimit>(STORAGE_KEYS.LIMITS);
+    if (savedLimits) setLimits(savedLimits);
+    const savedGlobalLimits = readJson<GlobalLimit>(STORAGE_KEYS.GLOBAL_LIMITS);
+    if (savedGlobalLimits) setGlobalLimits(savedGlobalLimits);
+    const savedReservedNumbers = readJson<ReservedNumbers>(STORAGE_KEYS.RESERVED_NUMBERS);
+    if (savedReservedNumbers) setReservedNumbers(savedReservedNumbers);
     try {
-      const savedBets = localStorage.getItem(STORAGE_KEYS.BETS);
-      if (savedBets) {
-        setBets(JSON.parse(savedBets));
+      const timestamp = localStorage.getItem(STORAGE_KEYS.RESERVED_NUMBERS_TIMESTAMP);
+      if (timestamp) {
+        const parsedTimestamp = Number.parseInt(timestamp, 10);
+        if (Number.isFinite(parsedTimestamp)) setReservedNumbersTimestamp(parsedTimestamp);
       }
-
-      const savedResult = localStorage.getItem(STORAGE_KEYS.RESULT);
-      if (savedResult) {
-        setResult(JSON.parse(savedResult));
-      }
-
-      const savedRates = localStorage.getItem(STORAGE_KEYS.RATES);
-      if (savedRates) {
-        setRates(JSON.parse(savedRates));
-      }
-
-      const savedSpecialRates = localStorage.getItem(STORAGE_KEYS.SPECIAL_RATES);
-      if (savedSpecialRates) {
-        setSpecialRates(JSON.parse(savedSpecialRates));
-      }
-
-      const savedCustomers = localStorage.getItem(STORAGE_KEYS.CUSTOMERS);
-      if (savedCustomers) {
-        setCustomers(JSON.parse(savedCustomers));
-      }
-
-      const savedLimits = localStorage.getItem(STORAGE_KEYS.LIMITS);
-      if (savedLimits) {
-        setLimits(JSON.parse(savedLimits));
-      }
-
-      const savedGlobalLimits = localStorage.getItem(STORAGE_KEYS.GLOBAL_LIMITS);
-      if (savedGlobalLimits) {
-        setGlobalLimits(JSON.parse(savedGlobalLimits));
-      }
-
-      const savedReservedNumbers = localStorage.getItem(STORAGE_KEYS.RESERVED_NUMBERS);
-      if (savedReservedNumbers) {
-        setReservedNumbers(JSON.parse(savedReservedNumbers));
-      }
-
-      const savedReservedNumbersTimestamp = localStorage.getItem(STORAGE_KEYS.RESERVED_NUMBERS_TIMESTAMP);
-      if (savedReservedNumbersTimestamp) {
-        setReservedNumbersTimestamp(parseInt(savedReservedNumbersTimestamp));
-      }
-
+    } catch (error) {
+      console.error(`Failed to load ${STORAGE_KEYS.RESERVED_NUMBERS_TIMESTAMP}:`, error);
+    }
+    try {
       const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
-      if (savedTheme) {
-        setTheme(savedTheme as 'light' | 'dark');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        setTheme(savedTheme);
         document.documentElement.classList.toggle('dark', savedTheme === 'dark');
       }
     } catch (error) {
-      console.error('Failed to load from localStorage:', error);
-    } finally {
-      isInitialLoadRef.current = false;
+      console.error(`Failed to load ${STORAGE_KEYS.THEME}:`, error);
     }
+    isInitialLoadRef.current = false;
   }, []);
 
   // Optimized save functions with useCallback
   const saveBets = useCallback((newBets: LotteryBet[]) => {
     setBets(newBets);
-    debouncedSave(STORAGE_KEYS.BETS, newBets);
-  }, [debouncedSave]);
+    saveImmediately(STORAGE_KEYS.BETS, newBets);
+  }, [saveImmediately]);
 
   const saveResult = useCallback((newResult: LotteryResult | null) => {
     setResult(newResult);
@@ -205,13 +209,29 @@ export function useLotteryStorage() {
     
     setBets(prevBets => {
       const updatedBets = [...prevBets, newBet];
-      debouncedSave(STORAGE_KEYS.BETS, updatedBets);
+      saveImmediately(STORAGE_KEYS.BETS, updatedBets);
       console.log('💾 ข้อมูลการแทงหลังอัปเดต:', updatedBets.length, 'รายการ');
       return updatedBets;
     });
     
     return newBet;
-  }, [reservedNumbersTimestamp, debouncedSave]);
+  }, [reservedNumbersTimestamp, saveImmediately]);
+
+  const addBets = useCallback((betsToAdd: Omit<LotteryBet, 'id' | 'timestamp'>[]) => {
+    const timestamp = Date.now();
+    const newBets: LotteryBet[] = betsToAdd.map((bet, index) => ({
+      ...bet,
+      id: `${timestamp + index}-${Math.random().toString(36).slice(2, 11)}`,
+      timestamp: timestamp + index,
+      reservedNumbersTimestamp
+    }));
+    setBets(prevBets => {
+      const updatedBets = [...prevBets, ...newBets];
+      saveImmediately(STORAGE_KEYS.BETS, updatedBets);
+      return updatedBets;
+    });
+    return newBets;
+  }, [reservedNumbersTimestamp, saveImmediately]);
 
   // เพิ่มลูกค้าใหม่
   const addCustomer = useCallback((customer: Customer) => {
@@ -238,19 +258,19 @@ export function useLotteryStorage() {
       const newBets = prevBets.map(bet => 
         bet.id === betId ? { ...bet, ...updatedBet } : bet
       );
-      debouncedSave(STORAGE_KEYS.BETS, newBets);
+      saveImmediately(STORAGE_KEYS.BETS, newBets);
       return newBets;
     });
-  }, [debouncedSave]);
+  }, [saveImmediately]);
 
   // ลบบิล
   const deleteBet = useCallback((betId: string) => {
     setBets(prevBets => {
       const newBets = prevBets.filter(bet => bet.id !== betId);
-      debouncedSave(STORAGE_KEYS.BETS, newBets);
+      saveImmediately(STORAGE_KEYS.BETS, newBets);
       return newBets;
     });
-  }, [debouncedSave]);
+  }, [saveImmediately]);
 
   // ลบขีดจำกัดเฉพาะเลข
   const deleteSpecificLimit = useCallback((betType: keyof BetLimit, numbers: string) => {
@@ -351,9 +371,8 @@ export function useLotteryStorage() {
   // Cleanup timeout on unmount
   useEffect(() => {
     return () => {
-      if (saveTimeoutRef.current) {
-        clearTimeout(saveTimeoutRef.current);
-      }
+      Object.values(saveTimeoutsRef.current).forEach(clearTimeout);
+      saveTimeoutsRef.current = {};
     };
   }, []);
 
@@ -369,6 +388,7 @@ export function useLotteryStorage() {
     reservedNumbersTimestamp,
     theme,
     addBet,
+    addBets,
     addCustomer,
     updateBet,
     deleteBet,

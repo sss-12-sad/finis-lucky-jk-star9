@@ -27,6 +27,7 @@ const Index = React.memo(() => {
     reservedNumbersTimestamp,
     theme,
     addBet,
+    addBets,
     addCustomer,
     updateBet,
     deleteBet,
@@ -107,7 +108,8 @@ const Index = React.memo(() => {
                   reservedNumbers={reservedNumbers}
                   reservedNumbersTimestamp={reservedNumbersTimestamp}
                   currentBets={bets} 
-                  onAddBet={addBet} 
+                  onAddBet={addBet}
+                  onAddBets={addBets}
                 />
               </div>
               

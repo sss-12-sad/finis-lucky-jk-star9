@@ -1,5 +1,18 @@
-import { describe, expect, test } from 'bun:test';
-import { checkBetLimit, resolvePairedBetAmount } from '../src/utils/lotteryUtils.ts';
+import { describe, expect, test } from 'vitest';
+import { checkBetLimit, parseBetAmount, resolvePairedBetAmount } from '../src/utils/lotteryUtils.ts';
+
+describe('bet amount parsing', () => {
+  test('rejects invalid and non-positive amounts', () => {
+    expect(parseBetAmount('abc')).toBeNull();
+    expect(parseBetAmount('0')).toBeNull();
+    expect(parseBetAmount('-10')).toBeNull();
+    expect(parseBetAmount('10')).toBe(10);
+  });
+
+  test('preserves the documented temporary integer behavior', () => {
+    expect(parseBetAmount('10.5')).toBe(10);
+  });
+});
 
 describe('paired two-digit bet amount', () => {
   test('uses the 2ตัวบน amount for 2ตัวล่าง only when selected', () => {

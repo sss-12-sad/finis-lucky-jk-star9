@@ -1,6 +1,12 @@
 
 import { LotteryBet, LotteryResult, WinningBet, BetRate, SpecialBetRate, ReservedNumbers } from '@/types/lottery';
 
+/** Parse a money input consistently across preview, validation, and submit. */
+export function parseBetAmount(value: string | number): number | null {
+  const parsed = typeof value === 'number' ? value : parseInt(value, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
 // สร้างเลขโต๊ด 6 รูปแบบ
 export function generateTodCombinations(numbers: string): string[] {
   if (numbers.length !== 3) return [];
@@ -46,7 +52,7 @@ export function checkWinningBets(
         }
         break;
         
-      case '3ตัวโต๊ด':
+      case '3ตัวโต๊ด': {
         // สร้างเลขโต๊ดและเช็คว่าตรงกับรางวัลที่ 1 หรือไม่
         const todCombinations = generateTodCombinations(bet.numbers);
         const winningCombo = todCombinations.find(combo => 
@@ -57,6 +63,7 @@ export function checkWinningBets(
           actualNumbers = todCombinations;
         }
         break;
+      }
         
       case '2ตัวบน':
         // ตรงกับเลขท้าย 2 ตัวของรางวัลที่ 1
@@ -88,7 +95,7 @@ export function checkWinningBets(
       let winAmount = bet.amount * currentRates[bet.betType];
       
       // ตรวจสอบว่าเป็นการแทง "ก่อนออกเลขอั้น" หรือไม่
-      const isPreReservedBet = (bet as any).isPreReservedNumber;
+      const isPreReservedBet = bet.isPreReservedNumber === true;
       
       if (isReservedNumber && !isPreReservedBet) {
         // ถ้าเป็นเลขอั้น และไม่ได้ติ๊ก "ก่อนออกเลขอั้น" ให้ลดอัตราจ่าย
@@ -104,7 +111,7 @@ export function checkWinningBets(
 
       // เพิ่มข้อมูลสำหรับการแสดงผล
       if (isPreReservedBet) {
-        (winningBet as any).isPreReservedNumber = true;
+        winningBet.isPreReservedNumber = true;
       }
       
       winningBets.push(winningBet);

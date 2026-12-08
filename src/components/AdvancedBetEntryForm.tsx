@@ -9,7 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { useDebounce } from '@/hooks/useDebounce';
 import { LotteryBet, ReservedNumbers } from '@/types/lottery';
-import { checkBetLimit, isReservedNumber, resolvePairedBetAmount } from '@/utils/lotteryUtils';
+import { checkBetLimit, isReservedNumber, parseBetAmount, resolvePairedBetAmount } from '@/utils/lotteryUtils';
 
 interface AdvancedBetEntryFormProps {
   customers: string[];
@@ -21,6 +21,7 @@ interface AdvancedBetEntryFormProps {
   reservedNumbersTimestamp: number;
   currentBets: LotteryBet[];
   onAddBet: (bet: Omit<LotteryBet, 'id' | 'timestamp'>) => void;
+  onAddBets?: (bets: Omit<LotteryBet, 'id' | 'timestamp'>[]) => void;
 }
 
 // Local storage keys for remembering last entered data
@@ -41,7 +42,8 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
   reservedNumbers,
   reservedNumbersTimestamp,
   currentBets,
-  onAddBet
+  onAddBet,
+  onAddBets
 }: AdvancedBetEntryFormProps) {
   const [customerName, setCustomerName] = useState('');
   const [betType, setBetType] = useState<string>('');
@@ -63,6 +65,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
   const [singleAmount, setSingleAmount] = useState('');
   const [isSpecialRate, setIsSpecialRate] = useState(false);
   const [isPreReservedNumber, setIsPreReservedNumber] = useState(false);
+  const isSubmittingRef = React.useRef(false);
 
   const { toast } = useToast();
 
@@ -188,23 +191,28 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
 
     // ตรวจสอบตามประเภทการแทงที่เลือก
     if (betType === '3ตัวเต็ง') {
-      const tengAmount = parseInt(threeDigitTengAmount) || 0;
+      const tengAmount = parseBetAmount(threeDigitTengAmount);
+      if (tengAmount === null) return { reservedWarning: null, limitWarnings: {} };
       checkLimitForBet('3ตัวเต็ง', tengAmount);
       
       if (includeThreeDigitTod) {
-        const todAmount = useSameAmountThreeDigit ? tengAmount : (parseInt(threeDigitTodAmount) || 0);
+        const todAmount = useSameAmountThreeDigit ? tengAmount : parseBetAmount(threeDigitTodAmount);
+        if (todAmount === null) return { reservedWarning: null, limitWarnings: warnings };
         checkLimitForBet('3ตัวโต๊ด', todAmount);
       }
     } else if (betType === '2ตัวบน') {
-      const upAmount = parseInt(twoDigitUpAmount) || 0;
+      const upAmount = parseBetAmount(twoDigitUpAmount);
+      if (upAmount === null) return { reservedWarning: null, limitWarnings: warnings };
       checkLimitForBet('2ตัวบน', upAmount);
       
       if (includeTwoDigitDown) {
-        const downAmount = resolvePairedBetAmount(upAmount, parseInt(twoDigitDownAmount) || 0, useSameAmountTwoDigit);
+        const downAmount = resolvePairedBetAmount(upAmount, parseBetAmount(twoDigitDownAmount) || 0, useSameAmountTwoDigit);
+        if (downAmount <= 0) return { reservedWarning: null, limitWarnings: warnings };
         checkLimitForBet('2ตัวล่าง', downAmount);
       }
     } else if (betType) {
-      const amount = parseInt(singleAmount) || 0;
+      const amount = parseBetAmount(singleAmount);
+      if (amount === null) return { reservedWarning: null, limitWarnings: warnings };
       checkLimitForBet(betType, amount);
     }
 
@@ -272,7 +280,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
     }
 
     if (betType === '3ตัวเต็ง') {
-      if (!threeDigitTengAmount || (includeThreeDigitTod && !useSameAmountThreeDigit && !threeDigitTodAmount)) {
+      if (parseBetAmount(threeDigitTengAmount) === null || (includeThreeDigitTod && !useSameAmountThreeDigit && parseBetAmount(threeDigitTodAmount) === null)) {
         toast({
           title: "กรุณากรอกจำนวนเงิน",
           description: "กรุณากรอกจำนวนเงินให้ครบถ้วน",
@@ -281,7 +289,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
         return false;
       }
     } else if (betType === '2ตัวบน') {
-      if (!twoDigitUpAmount || (includeTwoDigitDown && !useSameAmountTwoDigit && !twoDigitDownAmount)) {
+      if (parseBetAmount(twoDigitUpAmount) === null || (includeTwoDigitDown && !useSameAmountTwoDigit && parseBetAmount(twoDigitDownAmount) === null)) {
         toast({
           title: "กรุณากรอกจำนวนเงิน",
           description: "กรุณากรอกจำนวนเงินให้ครบถ้วน",
@@ -290,7 +298,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
         return false;
       }
     } else {
-      if (!singleAmount) {
+      if (parseBetAmount(singleAmount) === null) {
         toast({
           title: "กรุณากรอกจำนวนเงิน",
           description: "กรุณากรอกจำนวนเงิน",
@@ -324,14 +332,14 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
       isPreReservedNumber
     };
 
-    console.log('✅ เพิ่มการแทงสำเร็จ:', newBet);
-    onAddBet(newBet);
+    console.log('✅ เตรียมเพิ่มการแทง:', newBet);
     
     // ระบุสถานะการเกินขีดจำกัด
     if (limitCheck.exceeded) {
       const limitType = limitCheck.isGlobalLimit ? "ขีดจำกัดทั่วไป" : "ขีดจำกัดเฉพาะเลข";
       return {
         success: true,
+        bet: newBet,
         exceeded: true,
         info: `${betType} เลข ${numbers} เกิน${limitType} (${limitCheck.currentTotal.toLocaleString()}/${limitCheck.limit.toLocaleString()} บาท)`
       };
@@ -340,31 +348,40 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
       if (percentage >= 80) {
         return {
           success: true,
+          bet: newBet,
           exceeded: false,
           info: `${betType} เลข ${numbers}: ${limitCheck.currentTotal.toLocaleString()}/${limitCheck.limit.toLocaleString()} บาท (${percentage.toFixed(0)}%)`
         };
       }
-      return { success: true, exceeded: false, info: null };
+      return { success: true, exceeded: false, info: null, bet: newBet };
     }
-  }, [currentBets, limits, globalLimits, customerName, isSpecialRate, isPreReservedNumber, onAddBet]);
+  }, [currentBets, limits, globalLimits, customerName, isSpecialRate, isPreReservedNumber]);
 
   // Handle form submission
   const handleSubmit = useCallback((e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateInputs()) return;
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    if (!validateInputs()) {
+      isSubmittingRef.current = false;
+      return;
+    }
 
     const numericNumbers = numbers.replace(/\D/g, '');
-    let savedBets: string[] = [];
-    let exceededBets: string[] = [];
-    let infoBets: string[] = [];
+    const savedBets: string[] = [];
+    const exceededBets: string[] = [];
+    const infoBets: string[] = [];
+    const pendingBets: Omit<LotteryBet, 'id' | 'timestamp'>[] = [];
 
     try {
       const entryGroupId = Date.now().toString() + Math.random().toString(36).slice(2, 10);
       const preReservedText = isPreReservedNumber ? " (ก่อนออกเลขอั้น)" : "";
 
       if (betType === '3ตัวเต็ง') {
-        const tengAmount = parseInt(threeDigitTengAmount);
+        const tengAmount = parseBetAmount(threeDigitTengAmount);
+        if (tengAmount === null) return;
         const result1 = addBetWithCheck('3ตัวเต็ง', numericNumbers, tengAmount, entryGroupId);
+        pendingBets.push(result1.bet);
         if (result1.success) {
           savedBets.push(`3ตัวเต็ง เลข ${numericNumbers} จำนวน ${tengAmount} บาท${preReservedText}`);
           if (result1.exceeded) {
@@ -375,8 +392,10 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
         }
 
         if (includeThreeDigitTod) {
-          const todAmount = useSameAmountThreeDigit ? tengAmount : parseInt(threeDigitTodAmount);
+          const todAmount = useSameAmountThreeDigit ? tengAmount : parseBetAmount(threeDigitTodAmount);
+          if (todAmount === null) return;
           const result2 = addBetWithCheck('3ตัวโต๊ด', numericNumbers, todAmount, entryGroupId);
+          pendingBets.push(result2.bet);
           if (result2.success) {
             savedBets.push(`3ตัวโต๊ด เลข ${numericNumbers} จำนวน ${todAmount} บาท${preReservedText}`);
             if (result2.exceeded) {
@@ -387,8 +406,10 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
           }
         }
       } else if (betType === '2ตัวบน') {
-        const upAmount = parseInt(twoDigitUpAmount);
+        const upAmount = parseBetAmount(twoDigitUpAmount);
+        if (upAmount === null) return;
         const result1 = addBetWithCheck('2ตัวบน', numericNumbers, upAmount, entryGroupId);
+        pendingBets.push(result1.bet);
         if (result1.success) {
           savedBets.push(`2ตัวบน เลข ${numericNumbers} จำนวน ${upAmount} บาท${preReservedText}`);
           if (result1.exceeded) {
@@ -399,8 +420,10 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
         }
 
         if (includeTwoDigitDown) {
-          const downAmount = resolvePairedBetAmount(upAmount, parseInt(twoDigitDownAmount) || 0, useSameAmountTwoDigit);
+          const downAmount = resolvePairedBetAmount(upAmount, parseBetAmount(twoDigitDownAmount) || 0, useSameAmountTwoDigit);
+          if (downAmount <= 0) return;
           const result2 = addBetWithCheck('2ตัวล่าง', numericNumbers, downAmount, entryGroupId);
+          pendingBets.push(result2.bet);
           if (result2.success) {
             savedBets.push(`2ตัวล่าง เลข ${numericNumbers} จำนวน ${downAmount} บาท${preReservedText}`);
             if (result2.exceeded) {
@@ -411,8 +434,10 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
           }
         }
       } else {
-        const amount = parseInt(singleAmount);
+        const amount = parseBetAmount(singleAmount);
+        if (amount === null) return;
         const result = addBetWithCheck(betType as LotteryBet['betType'], numericNumbers, amount, entryGroupId);
+        pendingBets.push(result.bet);
         if (result.success) {
           savedBets.push(`${betType} เลข ${numericNumbers} จำนวน ${amount} บาท${preReservedText}`);
           if (result.exceeded) {
@@ -426,6 +451,8 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
       console.log('📋 ผลการบันทึก:', { savedBets, exceededBets, infoBets });
       
       if (savedBets.length > 0) {
+        if (onAddBets) onAddBets(pendingBets);
+        else pendingBets.forEach(onAddBet);
         // Save current data for next time
         saveCurrentData();
         
@@ -455,8 +482,10 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
         description: "ไม่สามารถบันทึกการแทงได้",
         variant: "destructive"
       });
+    } finally {
+      isSubmittingRef.current = false;
     }
-  }, [validateInputs, numbers, isPreReservedNumber, betType, threeDigitTengAmount, includeThreeDigitTod, useSameAmountThreeDigit, threeDigitTodAmount, twoDigitUpAmount, includeTwoDigitDown, useSameAmountTwoDigit, twoDigitDownAmount, singleAmount, addBetWithCheck, toast, resetForm, saveCurrentData]);
+  }, [validateInputs, numbers, isPreReservedNumber, betType, threeDigitTengAmount, includeThreeDigitTod, useSameAmountThreeDigit, threeDigitTodAmount, twoDigitUpAmount, includeTwoDigitDown, useSameAmountTwoDigit, twoDigitDownAmount, singleAmount, addBetWithCheck, toast, resetForm, saveCurrentData, onAddBets, onAddBet]);
 
   return (
     <Card className="w-full max-w-md">

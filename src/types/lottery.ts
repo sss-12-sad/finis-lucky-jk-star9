@@ -9,6 +9,7 @@ export interface LotteryBet {
   /** Links bets created together in one form submission, such as straight + tod. */
   entryGroupId?: string;
   isSpecialRate?: boolean; // สำหรับอัตราพิเศษ
+  isPreReservedNumber?: boolean; // แทงก่อนออกเลขอั้น รับอัตราเต็ม
   reservedNumbersTimestamp?: number; // สำหรับระบบเลขอั้นแบ่งรอบ
 }
 
