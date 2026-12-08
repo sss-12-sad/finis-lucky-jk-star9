@@ -206,6 +206,10 @@ export function getBetNumberGroup(betType: string, numbers: string): string {
     : numbers;
 }
 
+export function resolvePairedBetAmount(primaryAmount: number, secondaryAmount: number, usePrimaryAmount: boolean): number {
+  return usePrimaryAmount ? primaryAmount : secondaryAmount;
+}
+
 export function checkBetLimit(
   currentBets: LotteryBet[],
   newBet: { numbers: string; betType: string; amount: number },

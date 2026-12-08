@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { checkBetLimit } from '../src/utils/lotteryUtils.ts';
+import { checkBetLimit, resolvePairedBetAmount } from '../src/utils/lotteryUtils.ts';
+
+describe('paired two-digit bet amount', () => {
+  test('uses the 2ตัวบน amount for 2ตัวล่าง only when selected', () => {
+    expect(resolvePairedBetAmount(50, 20, true)).toBe(50);
+    expect(resolvePairedBetAmount(50, 20, false)).toBe(20);
+  });
+});
 
 describe('three-digit tod limit grouping', () => {
   test('combines all permutations of one digit set and keeps a different set separate', () => {

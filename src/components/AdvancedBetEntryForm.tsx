@@ -9,7 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { useDebounce } from '@/hooks/useDebounce';
 import { LotteryBet, ReservedNumbers } from '@/types/lottery';
-import { checkBetLimit, isReservedNumber } from '@/utils/lotteryUtils';
+import { checkBetLimit, isReservedNumber, resolvePairedBetAmount } from '@/utils/lotteryUtils';
 
 interface AdvancedBetEntryFormProps {
   customers: string[];
@@ -57,6 +57,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
   const [includeTwoDigitDown, setIncludeTwoDigitDown] = useState(false);
   const [twoDigitUpAmount, setTwoDigitUpAmount] = useState('');
   const [twoDigitDownAmount, setTwoDigitDownAmount] = useState('');
+  const [useSameAmountTwoDigit, setUseSameAmountTwoDigit] = useState(false);
 
   // สำหรับประเภทแทงเดี่ยว (3ตัวโต๊ด)
   const [singleAmount, setSingleAmount] = useState('');
@@ -92,6 +93,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
         setIncludeThreeDigitTod(options.includeThreeDigitTod || false);
         setUseSameAmountThreeDigit(options.useSameAmountThreeDigit !== undefined ? options.useSameAmountThreeDigit : true);
         setIncludeTwoDigitDown(options.includeTwoDigitDown || false);
+        setUseSameAmountTwoDigit(options.useSameAmountTwoDigit !== undefined ? options.useSameAmountTwoDigit : false);
         setIsSpecialRate(options.isSpecialRate || false);
         setIsPreReservedNumber(options.isPreReservedNumber || false);
       }
@@ -117,13 +119,14 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
         includeThreeDigitTod,
         useSameAmountThreeDigit,
         includeTwoDigitDown,
+        useSameAmountTwoDigit,
         isSpecialRate,
         isPreReservedNumber
       }));
     } catch (error) {
       console.error('Error saving current data:', error);
     }
-  }, [customerName, betType, numbers, threeDigitTengAmount, threeDigitTodAmount, twoDigitUpAmount, twoDigitDownAmount, singleAmount, includeThreeDigitTod, useSameAmountThreeDigit, includeTwoDigitDown, isSpecialRate, isPreReservedNumber]);
+  }, [customerName, betType, numbers, threeDigitTengAmount, threeDigitTodAmount, twoDigitUpAmount, twoDigitDownAmount, singleAmount, includeThreeDigitTod, useSameAmountThreeDigit, includeTwoDigitDown, useSameAmountTwoDigit, isSpecialRate, isPreReservedNumber]);
 
   // Debounce numbers input for validation
   const debouncedNumbers = useDebounce(numbers, 300);
@@ -197,7 +200,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
       checkLimitForBet('2ตัวบน', upAmount);
       
       if (includeTwoDigitDown) {
-        const downAmount = parseInt(twoDigitDownAmount) || 0;
+        const downAmount = resolvePairedBetAmount(upAmount, parseInt(twoDigitDownAmount) || 0, useSameAmountTwoDigit);
         checkLimitForBet('2ตัวล่าง', downAmount);
       }
     } else if (betType) {
@@ -221,6 +224,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
     twoDigitUpAmount,
     twoDigitDownAmount,
     includeTwoDigitDown,
+    useSameAmountTwoDigit,
     singleAmount
   ]);
 
@@ -277,7 +281,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
         return false;
       }
     } else if (betType === '2ตัวบน') {
-      if (!twoDigitUpAmount || (includeTwoDigitDown && !twoDigitDownAmount)) {
+      if (!twoDigitUpAmount || (includeTwoDigitDown && !useSameAmountTwoDigit && !twoDigitDownAmount)) {
         toast({
           title: "กรุณากรอกจำนวนเงิน",
           description: "กรุณากรอกจำนวนเงินให้ครบถ้วน",
@@ -296,7 +300,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
       }
     }
     return true;
-  }, [customerName, betType, numbers, threeDigitTengAmount, includeThreeDigitTod, useSameAmountThreeDigit, threeDigitTodAmount, twoDigitUpAmount, includeTwoDigitDown, twoDigitDownAmount, singleAmount, toast]);
+  }, [customerName, betType, numbers, threeDigitTengAmount, includeThreeDigitTod, useSameAmountThreeDigit, threeDigitTodAmount, twoDigitUpAmount, includeTwoDigitDown, useSameAmountTwoDigit, twoDigitDownAmount, singleAmount, toast]);
 
   // Add bet with limit information (always allows saving)
   const addBetWithCheck = useCallback((betType: LotteryBet['betType'], numbers: string, amount: number, entryGroupId?: string) => {
@@ -395,7 +399,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
         }
 
         if (includeTwoDigitDown) {
-          const downAmount = parseInt(twoDigitDownAmount);
+          const downAmount = resolvePairedBetAmount(upAmount, parseInt(twoDigitDownAmount) || 0, useSameAmountTwoDigit);
           const result2 = addBetWithCheck('2ตัวล่าง', numericNumbers, downAmount, entryGroupId);
           if (result2.success) {
             savedBets.push(`2ตัวล่าง เลข ${numericNumbers} จำนวน ${downAmount} บาท${preReservedText}`);
@@ -452,7 +456,7 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
         variant: "destructive"
       });
     }
-  }, [validateInputs, numbers, isPreReservedNumber, betType, threeDigitTengAmount, includeThreeDigitTod, useSameAmountThreeDigit, threeDigitTodAmount, twoDigitUpAmount, includeTwoDigitDown, twoDigitDownAmount, singleAmount, addBetWithCheck, toast, resetForm, saveCurrentData]);
+  }, [validateInputs, numbers, isPreReservedNumber, betType, threeDigitTengAmount, includeThreeDigitTod, useSameAmountThreeDigit, threeDigitTodAmount, twoDigitUpAmount, includeTwoDigitDown, useSameAmountTwoDigit, twoDigitDownAmount, singleAmount, addBetWithCheck, toast, resetForm, saveCurrentData]);
 
   return (
     <Card className="w-full max-w-md">
@@ -613,17 +617,35 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
               </div>
 
               {includeTwoDigitDown && (
-                <div>
-                  <Label htmlFor="twoDigitDownAmount">จำนวนเงิน 2ตัวล่าง (บาท)</Label>
-                  <Input 
-                    id="twoDigitDownAmount" 
-                    type="number" 
-                    value={twoDigitDownAmount} 
-                    onChange={e => setTwoDigitDownAmount(e.target.value)} 
-                    placeholder="จำนวนเงิน 2ตัวล่าง" 
-                    min="1" 
-                  />
-                </div>
+                <>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="useSameAmountTwoDigit"
+                      checked={useSameAmountTwoDigit}
+                      onCheckedChange={checked => {
+                        setUseSameAmountTwoDigit(checked === true);
+                        if (checked === true) setTwoDigitDownAmount('');
+                      }}
+                    />
+                    <Label htmlFor="useSameAmountTwoDigit" className="text-sm">
+                      ใช้จำนวนเงินเดียวกันกับ 2ตัวบน
+                    </Label>
+                  </div>
+
+                  {!useSameAmountTwoDigit && (
+                    <div>
+                      <Label htmlFor="twoDigitDownAmount">จำนวนเงิน 2ตัวล่าง (บาท)</Label>
+                      <Input
+                        id="twoDigitDownAmount"
+                        type="number"
+                        value={twoDigitDownAmount}
+                        onChange={e => setTwoDigitDownAmount(e.target.value)}
+                        placeholder="จำนวนเงิน 2ตัวล่าง"
+                        min="1"
+                      />
+                    </div>
+                  )}
+                </>
               )}
             </div>
           )}
