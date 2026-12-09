@@ -31,7 +31,7 @@ export default function BetItem({ bet, winning, reservedNumbers, onUpdateBet, on
     return <span className="font-mono font-bold">{bet.numbers}</span>;
   };
 
-  const isPreReservedBet = (bet as any).isPreReservedNumber;
+  const isPreReservedBet = bet.isPreReservedNumber === true;
   const reservedInfo = isReservedNumber(bet.numbers, bet.betType, reservedNumbers);
 
   return (
