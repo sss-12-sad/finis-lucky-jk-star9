@@ -654,6 +654,21 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
 
               {includeTwoDigitDown && (
                 <>
+                  <div>
+                    <Label htmlFor="twoDigitDownAmount">จำนวนเงิน 2ตัวล่าง (บาท)</Label>
+                    <Input
+                      id="twoDigitDownAmount"
+                      type="number"
+                      value={twoDigitDownAmount}
+                      onChange={e => {
+                        setTwoDigitDownAmount(e.target.value);
+                        if (e.target.value.trim() !== '') setUseSameAmountTwoDigit(false);
+                      }}
+                      placeholder="จำนวนเงิน 2ตัวล่าง (เว้นว่าง = ใช้ราคาเดียวกับ 2ตัวบน)"
+                      min="1"
+                    />
+                  </div>
+
                   <div className="flex items-center space-x-2">
                     <Checkbox
                       id="useSameAmountTwoDigit"
@@ -667,19 +682,6 @@ const AdvancedBetEntryForm = React.memo(function AdvancedBetEntryForm({
                       ใช้จำนวนเงินเดียวกันกับ 2ตัวบน
                     </Label>
                   </div>
-                  {!useSameAmountTwoDigit && (
-                    <div>
-                      <Label htmlFor="twoDigitDownAmount">จำนวนเงิน 2ตัวล่าง (บาท)</Label>
-                      <Input
-                        id="twoDigitDownAmount"
-                        type="number"
-                        value={twoDigitDownAmount}
-                        onChange={e => setTwoDigitDownAmount(e.target.value)}
-                        placeholder="จำนวนเงิน 2ตัวล่าง"
-                        min="1"
-                      />
-                    </div>
-                  )}
                 </>
               )}
             </div>
